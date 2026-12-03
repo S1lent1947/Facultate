@@ -1,0 +1,205 @@
+{
+  "info": {
+    "name": "T4 P1 - Responsive Card Grid",
+    "description": "Teste HTTP pentru serverul static din proiectul 1 (tema 4). Porneste serverul cu PORT=3000 npm start (sau pune portul afisat in variabila baseUrl).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:3000"
+    },
+    {
+      "key": "cssPath",
+      "value": "/styles.css"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. GET / - pagina HTML",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/",
+        "description": "Cere pagina principala. Serverul transforma \"/\" in index.html."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200 OK\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Content-Type este text/html\", () => {",
+              "  pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"text/html\");",
+              "});",
+              "const html = pm.response.text();",
+              "pm.test(\"Pagina are exact 4 carduri <article>\", () => {",
+              "  pm.expect((html.match(/<article/g) || []).length).to.eql(4);",
+              "});",
+              "pm.test(\"Structura semantica: header, main, form, ul\", () => {",
+              "  [\"<header\", \"<main\", \"<form\", \"<ul\"].forEach(tag => pm.expect(html).to.include(tag));",
+              "});",
+              "pm.test(\"Fara stiluri inline (style=)\", () => pm.expect(html).to.not.include(\"style=\"));",
+              "pm.test(\"Raspuns in mai putin de 500 ms\", () => pm.expect(pm.response.responseTime).to.be.below(500));",
+              "// Extragem calea catre CSS din <link> si o salvam pentru requestul urmator",
+              "const match = html.match(/<link rel=\"stylesheet\" href=\"([^\"]+)\"/);",
+              "if (match) pm.collectionVariables.set(\"cssPath\", match[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. GET styles.css - foaia de stil",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}{{cssPath}}",
+        "description": "Foloseste variabila cssPath salvata de requestul 1. Verifica regulile cerute de tema."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200 OK\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Content-Type este text/css\", () => {",
+              "  pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"text/css\");",
+              "});",
+              "const css = pm.response.text();",
+              "// Scoatem comentariile si spatiile, ca testele sa nu depinda de formatare",
+              "const compact = css.replace(/\\/\\*[\\s\\S]*?\\*\\//g, \"\").replace(/\\s+/g, \"\");",
+              "pm.test(\"box-sizing: border-box\", () => pm.expect(compact).to.include(\"box-sizing:border-box\"));",
+              "pm.test(\"Container centrat de max 72rem\", () => pm.expect(compact).to.include(\"max-width:72rem\"));",
+              "pm.test(\"Grid cu 1 coloana implicit\", () => pm.expect(compact).to.include(\"grid-template-columns:minmax(0,1fr)\"));",
+              "pm.test(\"2 coloane de la 40rem\", () => {",
+              "  pm.expect(compact).to.match(/@media\\(min-width:40rem\\)[\\s\\S]*repeat\\(2,minmax\\(0,1fr\\)\\)/);",
+              "});",
+              "pm.test(\"4 coloane de la 64rem\", () => {",
+              "  pm.expect(compact).to.match(/@media\\(min-width:64rem\\)[\\s\\S]*repeat\\(4,minmax\\(0,1fr\\)\\)/);",
+              "});",
+              "pm.test(\"Imagini 16:9 fara inaltime fixa\", () => pm.expect(compact).to.include(\"aspect-ratio:16/9\"));",
+              "pm.test(\"Focus vizibil si reduced motion\", () => {",
+              "  pm.expect(compact).to.include(\":focus-visible\");",
+              "  pm.expect(compact).to.include(\"prefers-reduced-motion:reduce\");",
+              "});",
+              "pm.test(\"Nu ascunde overflow-ul (fara overflow-x: hidden)\", () => {",
+              "  pm.expect(css).to.not.match(/overflow-x\\s*:\\s*hidden/);",
+              "});",
+              "pm.test(\"Acoladele { } sunt echilibrate\", () => {",
+              "  pm.expect((css.match(/{/g) || []).length).to.eql((css.match(/}/g) || []).length);",
+              "});",
+              "pm.test(\"Orice var(--x) folosit este si definit\", () => {",
+              "  const defined = new Set([...css.matchAll(/(--[\\w-]+)\\s*:/g)].map(m => m[1]));",
+              "  const used = [...css.matchAll(/var\\((--[\\w-]+)/g)].map(m => m[1]);",
+              "  used.forEach(name => pm.expect(defined.has(name), name + \" nu e definit\").to.be.true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. GET /browser-smoke.js - script JS",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/browser-smoke.js",
+        "description": "Verifica tipul MIME pentru fisiere .js."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200 OK\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Content-Type este text/javascript\", () => {",
+              "  pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"text/javascript\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. GET /nu-exista - ruta inexistenta (404)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/nu-exista",
+        "description": "O cale fara extensie: serverul raspunde 404 \"not found\"."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 404 Not Found\", () => pm.response.to.have.status(404));",
+              "pm.test(\"Body este 'not found'\", () => pm.expect(pm.response.text()).to.eql(\"not found\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. GET /../package.json - path traversal",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/../package.json",
+        "description": "Incercare de a iesi din folderul public/. Serverul nu trebuie sa trimita package.json."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 404 (nu iese din public/)\", () => pm.response.to.have.status(404));",
+              "pm.test(\"Nu trimite continutul lui package.json\", () => {",
+              "  pm.expect(pm.response.text()).to.not.include(\"\\\"scripts\\\"\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. POST / - metoda ignorata",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/",
+        "description": "Serverul nu verifica metoda HTTP: raspunde la fel la GET, POST, DELETE. Un server real ar raspunde 405 Method Not Allowed."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Serverul ignora metoda (raspunde tot 200)\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. GET /lipsa.css - BUG: opreste serverul (ruleaza-l ultimul!)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/lipsa.css",
+        "description": "Ar trebui sa raspunda 404, dar serverul trimite intai antetul 200 si abia apoi citeste fisierul. Cand fisierul lipseste, incearca sa trimita un al doilea antet (404) si procesul Node se opreste cu ERR_HTTP_HEADERS_SENT. Dupa acest request reporneste serverul cu npm start."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Ar trebui sa fie 404 Not Found\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

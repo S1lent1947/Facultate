@@ -1,0 +1,204 @@
+/* ==========================================================
+   1. Variabile (design tokens): culori, spatiere, colturi
+   ========================================================== */
+:root {
+  --canvas: #f3f5f8;
+  --surface: #fff;
+  --ink: #172033;
+  --muted: #475467;
+  --accent: #175cd3;
+  --accent-strong: #0f4396;
+  --accent-soft: #84adf5;
+  --border: #c8d0dc;
+  --space: 1rem;
+  --space-sm: 0.5rem;
+  --radius: 0.75rem;
+}
+
+/* ==========================================================
+   2. Baza: box model si tipografie
+   ========================================================== */
+
+/* width/height includ padding-ul si border-ul */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--canvas);
+}
+
+/* Cuvintele foarte lungi se rup pe mai multe randuri in loc sa iasa din pagina */
+h1,
+h2,
+p {
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================================
+   3. Containerul centrat (max 72rem)
+   ========================================================== */
+.site-header,
+main {
+  max-width: 72rem;
+  margin-inline: auto;
+  padding: var(--space);
+}
+
+/* ==========================================================
+   4. Header cu Flexbox
+   ========================================================== */
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space);
+}
+
+.site-header h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.filters label {
+  font-weight: 600;
+}
+
+/* Controalele formularului: font lizibil si zona de click de minim 44px */
+select,
+button {
+  font: inherit;
+  min-height: 2.75rem;
+  padding: var(--space-sm) var(--space);
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) / 2);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+button {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--surface);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+button:hover {
+  background: var(--accent-strong);
+}
+
+/* ==========================================================
+   5. Lista de carduri cu CSS Grid: 1 -> 2 -> 4 coloane
+   ========================================================== */
+.card-grid {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space);
+}
+
+/* Fiecare <li> intinde cardul pe toata inaltimea randului din grid */
+.card-grid > li {
+  display: flex;
+}
+
+/* De la 40rem (640px) in sus: 2 coloane egale */
+@media (min-width: 40rem) {
+  .card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* De la 64rem (1024px) in sus: 4 coloane egale */
+@media (min-width: 64rem) {
+  .card-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* ==========================================================
+   6. Cardul cu Flexbox pe coloana
+   ========================================================== */
+.card {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+/* Placeholder pentru imagine: proportie 16:9, fara inaltime fixa */
+.card-media {
+  aspect-ratio: 16 / 9;
+  border-radius: calc(var(--radius) / 2);
+  background: linear-gradient(135deg, var(--accent), var(--accent-soft));
+}
+
+.card h2 {
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.3;
+}
+
+.card p {
+  margin: 0;
+  color: var(--muted);
+}
+
+/* margin-top: auto impinge link-ul la baza cardului */
+.card a {
+  margin-top: auto;
+  align-self: flex-start;
+  padding-block: var(--space-sm);
+  color: var(--accent);
+  font-weight: 600;
+  text-underline-offset: 0.2em;
+  transition: color 150ms ease;
+}
+
+.card a:hover {
+  color: var(--accent-strong);
+  text-decoration-thickness: 2px;
+}
+
+/* ==========================================================
+   7. Accesibilitate: focus vizibil si miscare redusa
+   ========================================================== */
+a:focus-visible,
+button:focus-visible,
+select:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+}
