@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
-  /* Layout: o singura coloana de lectura; aceleasi culori ca pagina din tema (canvas gri, accent albastru). */
+  /* Layout: o singura coloana de lectura, impartita in trei parti; aceleasi culori ca pagina din tema. */
   :root {
     --bg: #f3f5f8;
     --surface: #ffffff;
@@ -23,6 +23,10 @@
     --seg-1: #d6e3fb;
     --seg-2: #a9c4f5;
     --seg-4: #6f9cec;
+    --bm-margin: #f6c999;
+    --bm-border: #fbdd94;
+    --bm-padding: #c2d58e;
+    --bm-content: #93bfd0;
     --font-display: "Space Grotesk", system-ui, sans-serif;
     --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
     --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
@@ -31,16 +35,21 @@
     :root:not([data-theme="light"]) {
       --bg: #0e1420; --surface: #151d2d; --ink: #e5eaf3; --muted: #a4afc2; --accent: #7fa8ff; --accent-ink: #0e1420;
       --border: #2a3750; --code-bg: #101827; --ok: #52c98d; --warn: #f2a65e;
-      --seg-1: #1d2d4d; --seg-2: #24407a; --seg-4: #3463c4; color-scheme: dark;
+      --seg-1: #1d2d4d; --seg-2: #24407a; --seg-4: #3463c4;
+      --bm-margin: #6a4524; --bm-border: #6b5622; --bm-padding: #46592a; --bm-content: #26505f;
+      color-scheme: dark;
     }
   }
   :root[data-theme="dark"] {
     --bg: #0e1420; --surface: #151d2d; --ink: #e5eaf3; --muted: #a4afc2; --accent: #7fa8ff; --accent-ink: #0e1420;
     --border: #2a3750; --code-bg: #101827; --ok: #52c98d; --warn: #f2a65e;
-    --seg-1: #1d2d4d; --seg-2: #24407a; --seg-4: #3463c4; color-scheme: dark;
+    --seg-1: #1d2d4d; --seg-2: #24407a; --seg-4: #3463c4;
+    --bm-margin: #6a4524; --bm-border: #6b5622; --bm-padding: #46592a; --bm-content: #26505f;
+    color-scheme: dark;
   }
 
   *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
   body {
     margin: 0;
     background: var(--bg);
@@ -51,17 +60,18 @@
     padding-left: max(16px, env(safe-area-inset-left, 0px));
     padding-right: max(16px, env(safe-area-inset-right, 0px));
   }
-  .wrap { max-width: 50rem; margin-inline: auto; padding-block: 2.5rem 4rem; }
+  .wrap { max-width: 50rem; margin-inline: auto; padding-block: 2.5rem 5rem; }
 
   h1, h2, h3 { font-family: var(--font-display); line-height: 1.2; text-wrap: balance; margin: 0; }
   h1 { font-size: clamp(2rem, 6vw, 2.9rem); letter-spacing: -0.01em; }
   h2 { font-size: 1.6rem; margin-top: 3.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
   h3 { font-size: 1.15rem; margin-top: 2.25rem; }
-  p, ul, ol { margin: 0.75rem 0 0; }
+  p, ul, ol, dl { margin: 0.75rem 0 0; }
   li + li { margin-top: 0.3rem; }
   a { color: var(--accent); text-underline-offset: 0.2em; }
   a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
   strong { font-weight: 600; }
+  kbd { font-family: var(--font-mono); font-size: 0.8em; background: var(--surface); border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; padding: 0.05em 0.35em; white-space: nowrap; }
 
   .eyebrow { font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin: 0 0 0.6rem; }
   .lede { font-size: 1.15rem; color: var(--muted); max-width: 40rem; }
@@ -81,20 +91,46 @@
   }
   pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
   .cm { color: var(--muted); font-style: italic; }
-  .file { font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted); margin: 1.25rem 0 -0.6rem; }
+  .ln { display: inline-block; width: 2.2ch; margin-right: 1.4ch; text-align: right; color: var(--muted); user-select: none; }
 
   .status { list-style: none; padding: 0; margin-top: 1.5rem; display: flex; flex-wrap: wrap; gap: 0.6rem; }
   .status li { margin: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 0.35rem 0.85rem; font-size: 0.9rem; }
   .status b { font-family: var(--font-mono); color: var(--ok); font-weight: 500; margin-right: 0.3rem; }
   .status .warn b { color: var(--warn); }
-
   .downloads { margin-top: 1rem; font-size: 0.95rem; color: var(--muted); }
-  .toc { margin-top: 2rem; display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; font-size: 0.95rem; }
+
+  .toc { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; margin-top: 2rem; padding: 1rem 1.1rem; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; font-size: 0.95rem; }
+  @media (min-width: 44rem) { .toc { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .toc-head { font-family: var(--font-display); font-weight: 700; margin: 0; }
+  .toc-head + ul { list-style: none; padding: 0; margin: 0.4rem 0 0; }
+  .toc ul + .toc-head { margin-top: 1rem; }
+  .toc li + li { margin-top: 0.15rem; }
+
+  .part { margin-top: 4.5rem; padding-top: 1.25rem; border-top: 3px solid var(--accent); }
+  .part-num { font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin: 0; }
+  .part-name { font-family: var(--font-display); font-size: clamp(1.8rem, 5vw, 2.3rem); font-weight: 700; line-height: 1.15; margin: 0.25rem 0 0; }
+  .part + h2 { border-top: 0; padding-top: 0; margin-top: 2.25rem; }
 
   .note { margin-top: 1rem; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 0.85rem 1rem; }
   .note.warn { border-color: var(--warn); }
   .note > :first-child { margin-top: 0; }
   .note-title { font-weight: 600; }
+
+  .table-wrap { overflow-x: auto; margin-top: 1rem; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.9rem; min-width: 30rem; }
+  th, td { text-align: left; vertical-align: top; padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--border); }
+  th { font-family: var(--font-display); font-weight: 500; font-size: 0.85rem; color: var(--muted); }
+  td code { white-space: nowrap; }
+  td.num { font-family: var(--font-mono); white-space: nowrap; }
+
+  dl.lines { margin-top: 1rem; }
+  dl.lines dt { font-family: var(--font-mono); font-size: 0.85rem; font-weight: 500; color: var(--accent); margin-top: 1rem; overflow-wrap: anywhere; }
+  dl.lines dd { margin: 0.2rem 0 0; }
+  dl.glosar dt { font-weight: 600; margin-top: 0.9rem; }
+  dl.glosar dd { margin: 0.1rem 0 0; color: var(--ink); }
+
+  .tag { display: inline-block; font-family: var(--font-mono); font-size: 0.75rem; padding: 0.05rem 0.45rem; border-radius: 4px; border: 1px solid currentColor; }
+  .tag.ok { color: var(--ok); } .tag.bad { color: var(--warn); }
 
   /* Rigla de breakpoint-uri */
   .ruler { margin: 1.5rem 0 0; }
@@ -113,24 +149,67 @@
   .mark.end { transform: translateX(-100%); }
   .mark.end::before { left: auto; right: 0; }
   .at50 { left: 50%; } .at80 { left: 80%; } .at25 { left: 25%; } .at60 { left: 60%; } .at100 { left: 100%; }
+  figure { margin: 0; }
   figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 0.4rem; }
 
   .shots { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin: 1.5rem 0 0; }
   @media (min-width: 44rem) { .shots { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } .shots .wide { grid-column: 1 / -1; } }
-  .shots figure { margin: 0; }
   .shots img { display: block; width: 100%; max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 6px; }
 
-  .table-wrap { overflow-x: auto; margin-top: 1rem; }
-  table { border-collapse: collapse; width: 100%; font-size: 0.9rem; min-width: 32rem; }
-  th, td { text-align: left; vertical-align: top; padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--border); }
-  th { font-family: var(--font-display); font-weight: 500; font-size: 0.85rem; color: var(--muted); }
-  td code { white-space: nowrap; }
+  /* Anatomia URL-ului */
+  .url { display: flex; flex-wrap: wrap; margin-top: 1rem; font-family: var(--font-mono); font-size: 0.95rem; }
+  .u { padding: 0.35rem 0.4rem; }
+  .u-proto { background: var(--bm-margin); } .u-host { background: var(--bm-border); } .u-port { background: var(--bm-padding); }
+  .u-path { background: var(--bm-content); } .u-query { background: var(--seg-2); } .u-hash { background: var(--seg-1); }
+  .swatch { display: inline-block; width: 0.8em; height: 0.8em; border-radius: 2px; margin-right: 0.4em; vertical-align: -0.05em; }
 
-  .tag { display: inline-block; font-family: var(--font-mono); font-size: 0.75rem; padding: 0.05rem 0.45rem; border-radius: 4px; border: 1px solid currentColor; }
-  .tag.ok { color: var(--ok); } .tag.bad { color: var(--warn); }
+  /* Box model */
+  .bm { position: relative; padding: 1.7rem 1rem 1rem; border-radius: 4px; color: var(--ink); }
+  .bm-margin { background: var(--bm-margin); margin-top: 1rem; }
+  .bm-border { background: var(--bm-border); }
+  .bm-padding { background: var(--bm-padding); }
+  .bm-content { background: var(--bm-content); padding: 0.8rem; text-align: center; font-family: var(--font-mono); font-size: 0.85rem; }
+  .bm-label { position: absolute; top: 0.3rem; left: 0.6rem; font-family: var(--font-mono); font-size: 0.75rem; }
 
-  @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
-  html { scroll-behavior: smooth; }
+  /* Demo-uri live */
+  .demo { margin-top: 1rem; padding: 1rem; background: var(--surface); border: 1px dashed var(--border); border-radius: 8px; }
+  .demo-cap { margin: 0 0 0.4rem; font-size: 0.85rem; color: var(--muted); }
+  .demo-cap + .demo-row, .demo-row + .demo-cap { margin-top: 0; }
+  .demo-row + .demo-cap { margin-top: 0.9rem; }
+  .box { display: inline-block; font-family: var(--font-mono); font-size: 0.8rem; background: var(--seg-2); border-radius: 4px; padding: 0.3rem 0.6rem; }
+  .demo-row { display: flex; gap: 0.5rem; padding: 0.4rem; background: var(--code-bg); border-radius: 6px; }
+  .jc-center { justify-content: center; }
+  .jc-between { justify-content: space-between; }
+  .demo-block { background: var(--seg-1); border: 1px solid var(--seg-4); padding: 0.3rem 0.6rem; font-family: var(--font-mono); font-size: 0.8rem; }
+  .demo-block + .demo-block { margin-top: 0.4rem; }
+  .demo-inline { background: var(--bm-border); outline: 1px solid var(--warn); font-family: var(--font-mono); font-size: 0.85em; padding: 0 0.2em; }
+  .demo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+  .demo-grid .box { display: block; text-align: center; }
+  .mini-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+  .mini-card { display: flex; flex-direction: column; gap: 0.35rem; padding: 0.6rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); min-width: 0; }
+  .mini-media { aspect-ratio: 16 / 9; border-radius: 4px; background: linear-gradient(135deg, var(--seg-4), var(--seg-1)); }
+  .mini-title { font-weight: 600; font-size: 0.9rem; line-height: 1.3; overflow-wrap: anywhere; }
+  .mini-text { font-size: 0.8rem; color: var(--muted); line-height: 1.4; }
+  .mini-link { margin-top: auto; font-size: 0.8rem; font-weight: 600; color: var(--accent); text-decoration: underline; }
+
+  .to-top {
+    position: fixed;
+    right: max(16px, env(safe-area-inset-right, 0px));
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    background: var(--accent);
+    color: var(--accent-ink);
+    padding: 0.5rem 0.9rem;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-decoration: none;
+    box-shadow: 0 2px 10px rgb(0 0 0 / 0.25);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; }
+  }
 </style>
 </head>
 <body>
@@ -138,27 +217,630 @@
   <header>
     <p class="eyebrow">Tehnologii Web · Tema 4 · Proiectul 1</p>
     <h1>Responsive Card Grid</h1>
-    <p class="lede">Soluția pentru <code>public/styles.css</code>, cum testezi proiectul cu Postman și ce face fiecare fișier din el.</p>
+    <p class="lede">Soluția temei explicată rând cu rând, plus bazele pe care se sprijină: HTML, CSS, JavaScript, HTTP și Postman.</p>
     <ul class="status">
       <li><b>6/6</b>teste Node (<code>npm test</code>)</li>
       <li><b>4/4</b>verificări în Chrome (320, 768, 1280, reduced motion)</li>
       <li class="warn"><b>25/26</b>verificări Postman (cea care pică arată un bug din server)</li>
     </ul>
-    <nav class="toc" aria-label="Cuprins">
-      <a href="#solutie">Soluția CSS</a>
-      <a href="#rulare">Rulare și verificare</a>
-      <a href="#postman">Postman</a>
-      <a href="#cod">Codul proiectului</a>
-      <a href="#bugs">Probleme în codul primit</a>
-      <a href="#bonus">Exercițiul bonus</a>
-    </nav>
     <p class="downloads">Descarcă: <a href="solutie/styles.css" download>styles.css (soluția)</a> · <a href="t4-p1-card-grid.postman_collection.json" download>colecția Postman</a></p>
+    <nav class="toc" id="cuprins" aria-label="Cuprins">
+      <div>
+        <p class="toc-head">Partea 1 · Bazele web</p>
+        <ul>
+          <li><a href="#web">Cum ajunge o pagină pe ecran</a></li>
+          <li><a href="#http">HTTP: cereri și răspunsuri</a></li>
+          <li><a href="#html">HTML: tag-uri și atribute</a></li>
+          <li><a href="#clase">Clase și id-uri</a></li>
+          <li><a href="#css">CSS: reguli și unități</a></li>
+          <li><a href="#selectori">Selectori</a></li>
+          <li><a href="#cascada">Cascada și specificitatea</a></li>
+          <li><a href="#box-model">Box model</a></li>
+          <li><a href="#flexbox">Flexbox</a></li>
+          <li><a href="#grid">CSS Grid</a></li>
+          <li><a href="#responsive">Responsive</a></li>
+          <li><a href="#a11y">Accesibilitate</a></li>
+          <li><a href="#js">JavaScript în pagină</a></li>
+          <li><a href="#promise">Promise, async, await</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="toc-head">Partea 2 · Tema 4</p>
+        <ul>
+          <li><a href="#solutie">Soluția CSS</a></li>
+          <li><a href="#public">Folderul public</a></li>
+          <li><a href="#index-html">index.html rând cu rând</a></li>
+          <li><a href="#harta-css">Ce regulă stilizează ce</a></li>
+          <li><a href="#browser-smoke">browser-smoke.js rând cu rând</a></li>
+          <li><a href="#rulare">Rulare și verificare</a></li>
+          <li><a href="#cod">Restul proiectului</a></li>
+          <li><a href="#bugs">Probleme în codul primit</a></li>
+          <li><a href="#bonus">Exercițiul bonus</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="toc-head">Partea 3 · Postman</p>
+        <ul>
+          <li><a href="#postman">Postman pe tema 4</a></li>
+          <li><a href="#metode">GET, POST, PUT, DELETE</a></li>
+          <li><a href="#teste-postman">Cum scrii teste</a></li>
+        </ul>
+        <p class="toc-head">La final</p>
+        <ul>
+          <li><a href="#glosar">Glosar de termeni</a></li>
+        </ul>
+      </div>
+    </nav>
   </header>
 
-  <!-- ======================================================= -->
-  <h2 id="solutie">Soluția CSS</h2>
-  <p>Tema cere să modifici <strong>doar</strong> <code>student/public/styles.css</code>. HTML-ul, serverul și testele rămân cum sunt. Pagina trebuie să arate 1 coloană de carduri pe telefon, 2 pe tabletă și 4 pe desktop.</p>
+  <!-- ===================================================== PARTEA 1 -->
+  <div class="part" id="partea-1">
+    <p class="part-num">Partea 1</p>
+    <p class="part-name">Bazele web</p>
+    <p>Noțiunile de care ai nevoie ca să înțelegi tema. Exemplele sunt luate din pagina temei, așa că le recunoști mai târziu în cod.</p>
+  </div>
 
+  <h2 id="web">Cum ajunge o pagină pe ecran</h2>
+  <p>O pagină web e făcută din trei limbaje, fiecare cu rolul lui:</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Limbaj</th><th>Ce face</th><th>În tema 4</th></tr></thead>
+      <tbody>
+        <tr><td><strong>HTML</strong></td><td>Structura și conținutul: ce e pe pagină (titluri, paragrafe, liste, butoane).</td><td><code>public/index.html</code></td></tr>
+        <tr><td><strong>CSS</strong></td><td>Aspectul: culori, mărimi, așezarea în pagină.</td><td><code>public/styles.css</code> (soluția ta)</td></tr>
+        <tr><td><strong>JavaScript</strong></td><td>Comportamentul: ce se întâmplă la click, ce se schimbă fără reîncărcare.</td><td><code>public/browser-smoke.js</code> (doar pentru teste)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Ca analogie: HTML sunt pereții și camerele casei, CSS e vopseaua și mobila, iar JavaScript e instalația electrică.</p>
+
+  <h3>Drumul de la adresă la pagină</h3>
+  <ol>
+    <li>Scrii adresa <code>http://127.0.0.1:3000/</code> și apeși Enter.</li>
+    <li>Browserul trimite o <strong>cerere HTTP</strong> către server: <code>GET /</code>.</li>
+    <li>Serverul răspunde cu conținutul lui <code>index.html</code>, cu statusul <code>200 OK</code> și antetul <code>Content-Type: text/html</code>.</li>
+    <li>Browserul citește HTML-ul de sus în jos. Când dă de <code>&lt;link href="/styles.css"&gt;</code>, trimite a doua cerere: <code>GET /styles.css</code>.</li>
+    <li>Din HTML construiește <strong>DOM-ul</strong>, adică arborele de elemente (vezi <a href="#html">HTML</a>). Aplică CSS-ul și desenează pagina.</li>
+    <li>Rulează JavaScript-ul din <code>&lt;script&gt;</code>.</li>
+  </ol>
+  <p>Poți vedea toate cererile în DevTools: <kbd>F12</kbd> → tab-ul <strong>Network</strong> → <kbd>F5</kbd>. Pentru pagina temei apar documentul, <code>styles.css</code> și, de obicei, un <code>favicon.ico</code> cu 404: browserul cere singur iconița pentru tab, iar proiectul nu are una.</p>
+
+  <h3>Anatomia unei adrese (URL)</h3>
+  <div class="url" role="img" aria-label="Adresa http://127.0.0.1:3000/styles.css?browser-smoke#inspector, colorată pe părți">
+    <span class="u u-proto">http://</span><span class="u u-host">127.0.0.1</span><span class="u u-port">:3000</span><span class="u u-path">/styles.css</span><span class="u u-query">?browser-smoke</span><span class="u u-hash">#inspector</span>
+  </div>
+  <ul>
+    <li><span class="swatch u-proto"></span><strong>Protocolul</strong> <code>http://</code>: limba în care vorbesc browserul și serverul. <code>https://</code> e aceeași limbă, dar criptată.</li>
+    <li><span class="swatch u-host"></span><strong>Host-ul</strong> <code>127.0.0.1</code>: calculatorul la care te conectezi. <code>127.0.0.1</code>, sau <code>localhost</code>, înseamnă „chiar calculatorul meu”.</li>
+    <li><span class="swatch u-port"></span><strong>Portul</strong> <code>:3000</code>: „ușa” pe care ascultă programul server. Pe același calculator pot rula mai multe servere, fiecare pe alt port. Live Server folosea 5500, serverul temei 3000.</li>
+    <li><span class="swatch u-path"></span><strong>Calea</strong> <code>/styles.css</code>: ce resursă ceri de la server.</li>
+    <li><span class="swatch u-query"></span><strong>Query-ul</strong> <code>?browser-smoke</code>: parametri suplimentari, de forma <code>?nume=valoare&amp;altul=2</code>. Pagina temei folosește <code>?browser-smoke</code> ca să pornească testul.</li>
+    <li><span class="swatch u-hash"></span><strong>Fragmentul</strong> <code>#inspector</code>: o poziție în pagină. <strong>Nu se trimite la server</strong>, îl folosește doar browserul.</li>
+  </ul>
+
+  <h2 id="http">HTTP: cereri și răspunsuri</h2>
+  <p>HTTP e protocolul prin care browserul, sau Postman, vorbește cu serverul. Totul e text simplu. Mai jos sunt cererea pentru CSS și răspunsul serverului din temă, capturate cu <code>curl</code>:</p>
+  <pre><code>GET /styles.css HTTP/1.1                 <span class="cm">← metoda, calea, versiunea</span>
+Host: 127.0.0.1:3000                     <span class="cm">← antete (headers)</span>
+Accept: */*
+
+HTTP/1.1 200 OK                          <span class="cm">← statusul răspunsului</span>
+content-type: text/css                   <span class="cm">← ce fel de conținut urmează</span>
+Date: Thu, 03 Dec 2026 14:18:03 GMT
+Connection: keep-alive
+Transfer-Encoding: chunked
+                                         <span class="cm">← rândul gol separă antetele de corp</span>
+/* ==========================================================
+   1. Variabile (design tokens): culori, spatiere, colturi
+…                                        <span class="cm">← corpul (body): fișierul CSS</span></code></pre>
+  <p>Orice cerere are o <strong>metodă</strong>, o <strong>cale</strong>, <strong>antete</strong> și, uneori, un <strong>corp</strong>. Orice răspuns are un <strong>status</strong>, antete și, de obicei, un corp.</p>
+
+  <h3>Metodele</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Metodă</th><th>Ce înseamnă</th><th>Are corp?</th><th>Exemplu</th></tr></thead>
+      <tbody>
+        <tr><td><code>GET</code></td><td>citește</td><td>nu</td><td>deschizi o pagină, ceri lista de produse</td></tr>
+        <tr><td><code>POST</code></td><td>creează ceva nou</td><td>da</td><td>trimiți un formular de înregistrare</td></tr>
+        <tr><td><code>PUT</code></td><td>înlocuiește complet un obiect</td><td>da</td><td>salvezi profilul cu toate câmpurile</td></tr>
+        <tr><td><code>PATCH</code></td><td>modifică doar câteva câmpuri</td><td>da</td><td>schimbi doar parola</td></tr>
+        <tr><td><code>DELETE</code></td><td>șterge</td><td>de obicei nu</td><td>ștergi un comentariu</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Browserul trimite singur doar GET (pagini, imagini, CSS) și GET sau POST (formulare). Celelalte metode le trimiți din JavaScript, cu <code>fetch</code>, sau din Postman.</p>
+
+  <h3>Codurile de status</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Cod</th><th>Nume</th><th>Când apare</th></tr></thead>
+      <tbody>
+        <tr><td class="num">200</td><td>OK</td><td>totul a mers</td></tr>
+        <tr><td class="num">201</td><td>Created</td><td>un POST a creat ceva nou</td></tr>
+        <tr><td class="num">204</td><td>No Content</td><td>a mers, dar nu e nimic de trimis înapoi (des la DELETE)</td></tr>
+        <tr><td class="num">301 / 302</td><td>Moved / Found</td><td>resursa e la altă adresă, iar browserul o urmează singur</td></tr>
+        <tr><td class="num">304</td><td>Not Modified</td><td>browserul are deja varianta actuală, salvată local</td></tr>
+        <tr><td class="num">400</td><td>Bad Request</td><td>ai trimis date greșite (de exemplu JSON invalid)</td></tr>
+        <tr><td class="num">401</td><td>Unauthorized</td><td>trebuie să te autentifici</td></tr>
+        <tr><td class="num">403</td><td>Forbidden</td><td>ești autentificat, dar nu ai voie</td></tr>
+        <tr><td class="num">404</td><td>Not Found</td><td>nu există ce ai cerut</td></tr>
+        <tr><td class="num">405</td><td>Method Not Allowed</td><td>adresa există, dar nu acceptă metoda asta</td></tr>
+        <tr><td class="num">500</td><td>Internal Server Error</td><td>a crăpat ceva în server</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Regula rapidă: <strong>2xx</strong> = a mers, <strong>3xx</strong> = caută în altă parte, <strong>4xx</strong> = a greșit clientul (tu), <strong>5xx</strong> = a greșit serverul.</p>
+
+  <h3>Antetul Content-Type (tipul MIME)</h3>
+  <p>Spune ce fel de conținut e în corp: <code>text/html</code>, <code>text/css</code>, <code>text/javascript</code>, <code>application/json</code>, <code>image/png</code>. Browserul se bazează pe el, nu pe extensia din adresă. Dacă <code>styles.css</code> ar veni cu alt tip, browserul l-ar ignora și pagina ar apărea fără stiluri. De aceea serverul temei are un tabel care leagă extensia de tip (<code>types</code>).</p>
+
+  <h2 id="html">HTML: tag-uri, elemente, atribute</h2>
+  <h3>Tag și element</h3>
+  <pre><code>&lt;h1&gt;Web lab tools&lt;/h1&gt;
+ │       │         │
+ │       │         └─ tag de închidere (are /)
+ │       └─ conținutul
+ └─ tag de deschidere</code></pre>
+  <p>Un <strong>tag</strong> e numele scris între <code>&lt; &gt;</code>. Un <strong>element</strong> e tot ansamblul: tag de deschidere, conținut și tag de închidere. Unele elemente nu au conținut și nici tag de închidere; se numesc <em>void elements</em>: <code>&lt;meta&gt;</code>, <code>&lt;link&gt;</code>, <code>&lt;img&gt;</code>, <code>&lt;input&gt;</code>, <code>&lt;br&gt;</code>, <code>&lt;hr&gt;</code>.</p>
+
+  <h3>Atribute</h3>
+  <pre><code>&lt;a href="#inspector"&gt;Open tool&lt;/a&gt;
+   └┬─┘  └───┬────┘
+  nume    valoare</code></pre>
+  <p>Atributele dau informații în plus despre element. Se scriu în tag-ul de deschidere, ca <code>nume="valoare"</code>, separate prin spații. Ordinea lor nu contează. Atributele folosite în pagina temei:</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Atribut</th><th>Pe ce element</th><th>Ce face</th></tr></thead>
+      <tbody>
+        <tr><td><code>lang="en"</code></td><td><code>&lt;html&gt;</code></td><td>limba paginii</td></tr>
+        <tr><td><code>charset="utf-8"</code></td><td><code>&lt;meta&gt;</code></td><td>codificarea caracterelor</td></tr>
+        <tr><td><code>name</code>, <code>content</code></td><td><code>&lt;meta&gt;</code></td><td>o informație despre pagină (aici: viewport)</td></tr>
+        <tr><td><code>rel</code>, <code>href</code></td><td><code>&lt;link&gt;</code></td><td>ce fel de legătură e și unde duce</td></tr>
+        <tr><td><code>class</code></td><td>oricare</td><td>un nume de grup pentru CSS și JS</td></tr>
+        <tr><td><code>id</code></td><td>oricare</td><td>un nume unic pe pagină</td></tr>
+        <tr><td><code>for</code></td><td><code>&lt;label&gt;</code></td><td>id-ul controlului pe care îl descrie</td></tr>
+        <tr><td><code>aria-hidden="true"</code></td><td>oricare</td><td>ascunde elementul de cititoarele de ecran</td></tr>
+        <tr><td><code>href</code></td><td><code>&lt;a&gt;</code></td><td>adresa la care duce link-ul</td></tr>
+        <tr><td><code>type="module"</code></td><td><code>&lt;script&gt;</code></td><td>scriptul e un modul JavaScript</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Elemente în elemente: arborele DOM</h3>
+  <p>Elementele se pun unele în altele, ca păpușile rusești. Așa se formează un arbore numit <strong>DOM</strong> (<em>Document Object Model</em>). Acesta e arborele paginii din temă:</p>
+  <pre><code>html
+├── head
+│   ├── meta (charset)
+│   ├── meta (viewport)
+│   ├── title
+│   └── link (styles.css)
+└── body
+    ├── header.site-header
+    │   ├── h1
+    │   └── form.filters
+    │       ├── label
+    │       ├── select#topic
+    │       │   └── option × 3
+    │       └── button
+    ├── main
+    │   └── ul.card-grid
+    │       └── li × 4
+    │           └── article.card
+    │               ├── div.card-media
+    │               ├── h2
+    │               ├── p
+    │               └── a
+    └── script</code></pre>
+  <p><code>.nume</code> înseamnă clasa, iar <code>#nume</code> înseamnă id-ul. E aceeași notație ca în CSS. Relațiile dintre elemente au nume de familie:</p>
+  <ul>
+    <li><strong>părinte și copil</strong>: <code>ul.card-grid</code> e părintele celor 4 <code>li</code>, iar fiecare <code>li</code> e copilul lui;</li>
+    <li><strong>frați</strong> (<em>siblings</em>): cele 4 <code>li</code> au același părinte;</li>
+    <li><strong>descendent</strong>: <code>a</code> din card e descendent al lui <code>ul</code>, dar nu copil direct, pentru că între ei sunt <code>li</code> și <code>article</code>.</li>
+  </ul>
+  <p>Contează la selectori: <code>.card-grid &gt; li</code> alege doar copiii direcți. Tag-urile se închid în ordinea inversă deschiderii: <code>&lt;p&gt;&lt;strong&gt;text&lt;/strong&gt;&lt;/p&gt;</code> e corect, <code>&lt;p&gt;&lt;strong&gt;text&lt;/p&gt;&lt;/strong&gt;</code> e greșit.</p>
+
+  <h3>Structura oricărui document</h3>
+  <pre><code>&lt;!doctype html&gt;
+&lt;html lang="ro"&gt;
+  &lt;head&gt;                     <span class="cm">← informații despre pagină (nu se văd)</span>
+    &lt;meta charset="utf-8"&gt;
+    &lt;title&gt;Titlul din tab&lt;/title&gt;
+  &lt;/head&gt;
+  &lt;body&gt;                     <span class="cm">← tot ce se vede pe pagină</span>
+    …
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+
+  <h3>Elemente semantice</h3>
+  <p>Unele elemente nu schimbă aspectul, ci spun ce <em>înseamnă</em> conținutul:</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Element</th><th>Înseamnă</th></tr></thead>
+      <tbody>
+        <tr><td><code>&lt;header&gt;</code></td><td>antetul paginii sau al unei secțiuni</td></tr>
+        <tr><td><code>&lt;nav&gt;</code></td><td>un meniu de navigare</td></tr>
+        <tr><td><code>&lt;main&gt;</code></td><td>conținutul principal; unul singur pe pagină</td></tr>
+        <tr><td><code>&lt;article&gt;</code></td><td>o bucată de sine stătătoare: un card, o postare, un comentariu</td></tr>
+        <tr><td><code>&lt;section&gt;</code></td><td>o secțiune tematică, de obicei cu un titlu</td></tr>
+        <tr><td><code>&lt;aside&gt;</code></td><td>conținut secundar, pe lângă cel principal</td></tr>
+        <tr><td><code>&lt;footer&gt;</code></td><td>subsolul</td></tr>
+        <tr><td><code>&lt;div&gt;</code>, <code>&lt;span&gt;</code></td><td>nimic: sunt doar „cutii” pentru stil, când niciun element cu sens nu se potrivește</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Cititoarele de ecran le anunță („regiunea principală”, „listă, 4 elemente”), motoarele de căutare înțeleg mai bine pagina, iar codul e mai clar. Testul <code>baseline</code> al temei verifică exact că pagina are <code>header</code>, <code>main</code>, <code>form</code>, <code>ul</code>, <code>article</code> și <code>label</code>.</p>
+
+  <h3>Elemente bloc și inline</h3>
+  <div class="demo">
+    <div class="demo-block">&lt;p&gt;: element bloc, ocupă tot rândul</div>
+    <div class="demo-block">&lt;h2&gt;: bloc, începe mereu pe un rând nou</div>
+    <p class="demo-cap" style="margin-top:0.6rem">Un paragraf cu <span class="demo-inline">&lt;a&gt;</span>, <span class="demo-inline">&lt;strong&gt;</span> și <span class="demo-inline">&lt;code&gt;</span>, care stau în rând cu textul.</p>
+  </div>
+  <ul>
+    <li><strong>Bloc</strong>: <code>div</code>, <code>p</code>, <code>h1</code>–<code>h6</code>, <code>ul</code>, <code>li</code>, <code>header</code>, <code>main</code>, <code>article</code>, <code>form</code>. Încep pe rând nou și ocupă toată lățimea disponibilă.</li>
+    <li><strong>Inline</strong>: <code>a</code>, <code>span</code>, <code>strong</code>, <code>em</code>, <code>code</code>, <code>label</code>. Stau în rând cu textul, iar <code>width</code> și <code>height</code> nu au efect pe ele.</li>
+    <li>CSS poate schimba tipul cu <code>display</code>. Într-un container flex sau grid, copiii devin automat cutii flex sau grid, indiferent de tipul lor. De aceea link-ul <code>&lt;a&gt;</code> din card poate fi împins jos cu <code>margin-top: auto</code>.</li>
+  </ul>
+
+  <h3>Spațiile din HTML</h3>
+  <p>Browserul transformă orice șir de spații, tab-uri și rânduri noi într-un singur spațiu. Paragraful din cardul 3 e scris pe trei rânduri în cod, dar pe pagină e o frază continuă. Indentarea din cod e doar pentru oameni.</p>
+
+  <h3>Comentarii</h3>
+  <p>Textul dintr-un comentariu nu apare pe pagină. Se scrie <code>&lt;!-- comentariu --&gt;</code> în HTML, <code>/* comentariu */</code> în CSS și <code>// comentariu</code> sau <code>/* comentariu */</code> în JavaScript.</p>
+
+  <h2 id="clase">Clase și id-uri</h2>
+  <p>Și <code>class</code>, și <code>id</code> sunt atribute care pun un nume pe un element, ca să-l poți găsi din CSS sau din JavaScript. Diferența principală e câte elemente pot purta același nume.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th></th><th><code>class</code></th><th><code>id</code></th></tr></thead>
+      <tbody>
+        <tr><td>Câte elemente îl pot avea</td><td>oricâte</td><td>unul singur pe pagină</td></tr>
+        <tr><td>Mai multe pe același element</td><td>da, separate prin spațiu: <code>class="card nou"</code></td><td>nu, un singur id</td></tr>
+        <tr><td>În CSS</td><td><code>.card</code> (cu punct)</td><td><code>#topic</code> (cu diez)</td></tr>
+        <tr><td>În JavaScript</td><td><code>querySelectorAll(".card")</code></td><td><code>getElementById("topic")</code></td></tr>
+        <tr><td>Folosit pentru</td><td>stil, grupare</td><td>legături (<code>label for</code>, ancore <code>#</code>), un element anume din JS</td></tr>
+        <tr><td>Specificitate</td><td>mică: 0,1,0</td><td>foarte mare: 1,0,0</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>În pagina temei</h3>
+  <pre><code>&lt;header class="site-header"&gt;   <span class="cm">← în CSS: .site-header { display: flex; … }</span>
+&lt;ul class="card-grid"&gt;         <span class="cm">← în CSS: .card-grid { display: grid; … }</span>
+&lt;article class="card"&gt;         <span class="cm">← aceeași clasă pe 4 elemente</span>
+&lt;select id="topic"&gt;            <span class="cm">← id unic: &lt;label for="topic"&gt; se leagă de el</span></code></pre>
+  <ul>
+    <li>Clasa <code>card</code> apare de 4 ori, iar regula <code>.card { … }</code> le stilizează pe toate patru deodată. Asta e ideea clasei: scrii stilul o dată și îl folosești oriunde.</li>
+    <li>Numele de clase le alegi tu. Convenția din temă e <em>kebab-case</em>: litere mici, cuvinte legate cu cratimă (<code>site-header</code>, <code>card-grid</code>, <code>card-media</code>). Un nume bun spune ce e elementul, nu cum arată: <code>card</code> e mai bun decât <code>cutie-alba</code>.</li>
+    <li>O clasă nu face nimic singură. Devine utilă abia când o folosești într-un selector CSS sau în JavaScript.</li>
+    <li>Pentru stil folosește clase, nu id-uri. Id-ul are specificitate atât de mare încât regula lui e greu de suprascris mai târziu.</li>
+  </ul>
+
+  <h3>Atributele data-*</h3>
+  <p>Pe lângă <code>class</code> și <code>id</code>, poți inventa atribute proprii, dacă încep cu <code>data-</code>. Testul temei scrie rezultatele în ele: <code>&lt;html data-columns="4" data-browser-smoke="pass"&gt;</code>. În JavaScript le citești și le scrii prin <code>element.dataset</code>.</p>
+
+  <h2 id="css">CSS: reguli, proprietăți, unități</h2>
+  <h3>Anatomia unei reguli</h3>
+  <pre><code>.card {                           <span class="cm">← selectorul: pe ce elemente se aplică</span>
+  padding: var(--space);          <span class="cm">← o declarație: proprietate: valoare;</span>
+  border-radius: var(--radius);
+}                                 <span class="cm">← acolada închide blocul</span></code></pre>
+  <p>Fiecare declarație se termină cu <code>;</code>. O proprietate sau o valoare scrisă greșit e ignorată de browser fără nicio eroare. Când ceva nu se aplică, deschide DevTools → Elements → Styles: o declarație invalidă apare tăiată, cu un semn de avertizare.</p>
+
+  <h3>Unde poți scrie CSS</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Unde</th><th>Cum</th><th>Când</th></tr></thead>
+      <tbody>
+        <tr><td>Fișier extern</td><td><code>&lt;link rel="stylesheet" href="/styles.css"&gt;</code></td><td>Varianta recomandată, folosită în temă.</td></tr>
+        <tr><td>Bloc <code>&lt;style&gt;</code></td><td>în <code>&lt;head&gt;</code></td><td>Pentru o singură pagină mică.</td></tr>
+        <tr><td>Inline</td><td><code>style="color: red"</code> pe element</td><td>De evitat, iar în temă e interzis: testul de regresie caută <code>style=</code>. Amestecă aspectul cu structura și bate orice regulă din fișier.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Stilurile implicite ale browserului</h3>
+  <p>Chiar fără niciun CSS, browserul aplică o foaie de stil proprie (<em>user agent stylesheet</em>). Am măsurat în Chrome: <code>body</code> are o margine de 8px, <code>&lt;ul&gt;</code> are buline și 40px padding în stânga, iar butoanele au font de 13,33px în loc de 16px. De aceea soluția începe cu resetări: <code>margin: 0</code>, <code>list-style: none</code>, <code>font: inherit</code>.</p>
+
+  <h3>Moștenirea</h3>
+  <p>Unele proprietăți trec automat de la părinte la copii: <code>color</code>, <code>font-family</code>, <code>font-size</code>, <code>line-height</code>, <code>overflow-wrap</code>. Altele nu se moștenesc: <code>margin</code>, <code>padding</code>, <code>border</code>, <code>background</code>, <code>width</code>, <code>display</code>. De aceea e suficient să pui fontul pe <code>body</code> ca să-l aibă tot textul. Excepția sunt butoanele și listele de selecție, cărora browserul le dă fontul lui, așa că trebuie forțate cu <code>font: inherit</code>.</p>
+
+  <h3>Unități de măsură</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Unitate</th><th>Înseamnă</th><th>În temă</th></tr></thead>
+      <tbody>
+        <tr><td><code>px</code></td><td>pixel CSS, mărime fixă</td><td>grosimea chenarului, a conturului de focus</td></tr>
+        <tr><td><code>rem</code></td><td>relativ la fontul rădăcinii (implicit 16px, deci 1rem = 16px)</td><td>spațieri, breakpoint-uri, 72rem</td></tr>
+        <tr><td><code>em</code></td><td>relativ la fontul elementului curent</td><td><code>text-underline-offset: 0.2em</code></td></tr>
+        <tr><td><code>%</code></td><td>procent din părinte</td><td>în gradientul imaginii</td></tr>
+        <tr><td><code>fr</code></td><td>o fracțiune din spațiul liber; doar în Grid</td><td><code>minmax(0, 1fr)</code></td></tr>
+        <tr><td><code>vw</code>, <code>vh</code></td><td>1% din lățimea, respectiv înălțimea ferestrei</td><td>nefolosite</td></tr>
+        <tr><td><code>ms</code>, <code>s</code></td><td>milisecunde, secunde</td><td><code>transition: … 150ms</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>De ce <code>rem</code> și nu <code>px</code>: dacă cineva mărește fontul implicit din setările browserului, tot ce e în rem crește proporțional, iar pagina rămâne echilibrată.</p>
+
+  <h3>Culori</h3>
+  <p><code>#175cd3</code> e un cod <em>hex</em>, scris în baza 16: <code>17</code> e roșul, <code>5c</code> verdele, <code>d3</code> albastrul, fiecare de la <code>00</code> la <code>ff</code> (0–255). Aceeași culoare se scrie și <code>rgb(23 92 211)</code>. <code>#fff</code> e prescurtarea pentru <code>#ffffff</code>, adică alb. Mai există nume (<code>white</code>, <code>red</code>) și <code>transparent</code>.</p>
+
+  <h3>Variabile (custom properties)</h3>
+  <p><code>--accent: #175cd3;</code> definește o variabilă, iar <code>var(--accent)</code> o folosește. Variabilele se definesc pe <code>:root</code> ca să fie disponibile peste tot. Dacă o redefinești într-o regulă sau într-un media query, se schimbă toate locurile care o folosesc.</p>
+
+  <h2 id="selectori">Selectori</h2>
+  <p>Selectorul spune pe ce elemente se aplică regula. Toți selectorii din tabel, cu excepția a doi marcați, apar în soluția temei:</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Selector</th><th>Alege</th><th>În temă</th></tr></thead>
+      <tbody>
+        <tr><td><code>*</code></td><td>toate elementele</td><td><code>box-sizing: border-box</code></td></tr>
+        <tr><td><code>body</code></td><td>elementele cu tag-ul respectiv</td><td><code>margin: 0</code></td></tr>
+        <tr><td><code>.card</code></td><td>elementele cu clasa <code>card</code></td><td>aspectul cardului</td></tr>
+        <tr><td><code>#topic</code></td><td>elementul cu <code>id="topic"</code></td><td>nefolosit</td></tr>
+        <tr><td><code>.card a</code></td><td>orice <code>&lt;a&gt;</code> aflat oriunde în <code>.card</code> (descendent; se scrie cu spațiu)</td><td>link-ul „Open tool”</td></tr>
+        <tr><td><code>.card-grid &gt; li</code></td><td>doar <code>&lt;li&gt;</code> care sunt copii direcți</td><td>celulele grid-ului</td></tr>
+        <tr><td><code>h1, h2, p</code></td><td>mai multe selectoare odată (cu virgulă)</td><td><code>overflow-wrap: anywhere</code></td></tr>
+        <tr><td><code>button:hover</code></td><td>o stare: mouse-ul e deasupra (<em>pseudo-clasă</em>)</td><td>butonul se închide la culoare</td></tr>
+        <tr><td><code>a:focus-visible</code></td><td>starea: are focus de la tastatură</td><td>conturul albastru</td></tr>
+        <tr><td><code>*::before</code></td><td>o parte generată a elementului (<em>pseudo-element</em>, cu <code>::</code>)</td><td>în resetarea box-sizing</td></tr>
+        <tr><td><code>:root</code></td><td>rădăcina documentului, <code>&lt;html&gt;</code></td><td>variabilele</td></tr>
+        <tr><td><code>[type="submit"]</code></td><td>după un atribut și valoarea lui</td><td>nefolosit</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Încearcă în DevTools: tab-ul <strong>Console</strong> → scrie <code>document.querySelectorAll(".card a")</code>. Vezi exact elementele alese de selector, iar când treci cu mouse-ul peste rezultat se evidențiază pe pagină.</p>
+
+  <h2 id="cascada">Cascada și specificitatea</h2>
+  <p>Când mai multe reguli setează aceeași proprietate pe același element, browserul alege una după trei criterii, în ordine:</p>
+  <ol>
+    <li>O declarație cu <code>!important</code> câștigă în fața celor normale.</li>
+    <li>Altfel câștigă <strong>specificitatea</strong> mai mare, adică selectorul mai precis.</li>
+    <li>La specificitate egală câștigă regula scrisă <strong>mai jos</strong> în fișier.</li>
+  </ol>
+  <h3>Cum se calculează specificitatea</h3>
+  <p>Numeri trei categorii și compari de la stânga la dreapta: <strong>(id-uri, clase + pseudo-clase + atribute, tag-uri + pseudo-elemente)</strong>. Un singur id bate oricâte clase.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Selector</th><th>Specificitate</th></tr></thead>
+      <tbody>
+        <tr><td><code>*</code></td><td class="num">0,0,0</td></tr>
+        <tr><td><code>a</code></td><td class="num">0,0,1</td></tr>
+        <tr><td><code>.card</code></td><td class="num">0,1,0</td></tr>
+        <tr><td><code>.card a</code></td><td class="num">0,1,1</td></tr>
+        <tr><td><code>a:focus-visible</code></td><td class="num">0,1,1</td></tr>
+        <tr><td><code>.card-grid &gt; li</code></td><td class="num">0,1,1</td></tr>
+        <tr><td><code>.card a:hover</code></td><td class="num">0,2,1</td></tr>
+        <tr><td><code>#topic</code></td><td class="num">1,0,0</td></tr>
+        <tr><td><code>style="…"</code> (inline)</td><td>bate orice selector</td></tr>
+        <tr><td><code>!important</code></td><td>bate tot ce nu e <code>!important</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>Exemple din temă</h3>
+  <ul>
+    <li><code>.card a</code> (0,1,1) setează <code>transition: color 150ms</code>. Regula pentru reduced motion, <code>* { transition: none }</code>, are 0,0,0 și ar pierde. Cu <code>!important</code> câștigă.</li>
+    <li>Media query-urile nu adaugă specificitate. <code>@media (min-width: 64rem) { .card-grid { … } }</code> are tot 0,1,0, ca regula de bază, și câștigă doar pentru că e scrisă mai jos. Dacă ai muta blocul de 40rem după cel de 64rem, la 1280px ai avea 2 coloane în loc de 4.</li>
+  </ul>
+
+  <h2 id="box-model">Box model</h2>
+  <p>Orice element e o cutie formată din patru straturi, din interior spre exterior:</p>
+  <div class="bm bm-margin" role="img" aria-label="Diagrama box model: margin în exterior, apoi border, padding și conținutul în centru">
+    <span class="bm-label">margin</span>
+    <div class="bm bm-border">
+      <span class="bm-label">border</span>
+      <div class="bm bm-padding">
+        <span class="bm-label">padding</span>
+        <div class="bm-content">content: textul, imaginea</div>
+      </div>
+    </div>
+  </div>
+  <ul>
+    <li><strong>content</strong>: conținutul propriu-zis.</li>
+    <li><strong>padding</strong>: spațiul interior, dintre conținut și chenar. Ia culoarea de fundal a elementului.</li>
+    <li><strong>border</strong>: chenarul.</li>
+    <li><strong>margin</strong>: spațiul exterior, față de vecini. E mereu transparent.</li>
+  </ul>
+  <p>DevTools desenează aceeași diagramă, cu aceleași culori, în Elements → <strong>Computed</strong>. Când treci cu mouse-ul peste un element din Elements, padding-ul apare verde și marginea portocalie direct pe pagină.</p>
+
+  <h3>box-sizing</h3>
+  <p>Ia un element cu <code>width: 200px; padding: 16px; border: 1px solid</code>:</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th><code>box-sizing</code></th><th>Lățimea totală pe ecran</th><th>Lățimea conținutului</th></tr></thead>
+      <tbody>
+        <tr><td><code>content-box</code> (implicit)</td><td class="num">200 + 2×16 + 2×1 = 234px</td><td class="num">200px</td></tr>
+        <tr><td><code>border-box</code></td><td class="num">200px</td><td class="num">200 − 32 − 2 = 166px</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Cu <code>border-box</code>, lățimea pe care o scrii e lățimea pe care o vezi. De aceea aproape orice proiect începe cu <code>* { box-sizing: border-box }</code>.</p>
+
+  <h3>display: ce fel de cutie e elementul</h3>
+  <ul>
+    <li><code>block</code>: ocupă tot rândul (implicit pentru <code>div</code>, <code>p</code>, <code>h1</code>…).</li>
+    <li><code>inline</code>: stă în text (implicit pentru <code>a</code>, <code>span</code>…).</li>
+    <li><code>inline-block</code>: stă în text, dar acceptă <code>width</code> și <code>height</code>.</li>
+    <li><code>flex</code>: copiii se așază pe un rând sau pe o coloană (vezi <a href="#flexbox">Flexbox</a>).</li>
+    <li><code>grid</code>: copiii se așază în rânduri și coloane (vezi <a href="#grid">Grid</a>).</li>
+    <li><code>none</code>: elementul dispare complet și nu mai ocupă loc.</li>
+  </ul>
+
+  <h3>margin: auto</h3>
+  <p>Pe un element bloc cu lățime limitată (<code>max-width</code>), <code>margin-inline: auto</code> împarte spațiul liber egal în stânga și în dreapta, deci centrează elementul. Așa e centrat containerul de 72rem din temă.</p>
+
+  <h2 id="flexbox">Flexbox</h2>
+  <p>Flexbox așază elemente pe un singur rând sau pe o singură coloană. Pui <code>display: flex</code> pe <strong>părinte</strong> (containerul), iar copiii lui direcți devin elemente flex.</p>
+  <ul>
+    <li><strong>Axa principală</strong> e direcția în care se așază copiii: implicit orizontal (<code>flex-direction: row</code>), sau vertical cu <code>flex-direction: column</code>.</li>
+    <li><strong>Axa transversală</strong> e perpendiculară pe ea.</li>
+  </ul>
+  <div class="demo" aria-label="Exemple justify-content">
+    <p class="demo-cap"><code>justify-content: flex-start</code> (implicit)</p>
+    <div class="demo-row"><span class="box">h1</span><span class="box">form</span></div>
+    <p class="demo-cap"><code>justify-content: center</code></p>
+    <div class="demo-row jc-center"><span class="box">h1</span><span class="box">form</span></div>
+    <p class="demo-cap"><code>justify-content: space-between</code> (cel din header-ul temei)</p>
+    <div class="demo-row jc-between"><span class="box">h1</span><span class="box">form</span></div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Proprietate</th><th>Se pune pe</th><th>Ce face</th></tr></thead>
+      <tbody>
+        <tr><td><code>flex-direction</code></td><td>container</td><td><code>row</code> (rând) sau <code>column</code> (coloană)</td></tr>
+        <tr><td><code>justify-content</code></td><td>container</td><td>aliniere pe axa principală</td></tr>
+        <tr><td><code>align-items</code></td><td>container</td><td>aliniere pe axa transversală; implicit <code>stretch</code> (întinde copiii)</td></tr>
+        <tr><td><code>flex-wrap: wrap</code></td><td>container</td><td>copiii trec pe rândul următor când nu încap</td></tr>
+        <tr><td><code>gap</code></td><td>container</td><td>spațiu între copii</td></tr>
+        <tr><td><code>flex: 1</code></td><td>copil</td><td>copilul crește și ocupă spațiul liber</td></tr>
+        <tr><td><code>align-self</code></td><td>copil</td><td>aliniere proprie, diferită de a fraților</td></tr>
+        <tr><td><code>margin-*: auto</code></td><td>copil</td><td>împinge copilul spre capăt</td></tr>
+        <tr><td><code>min-width: 0</code></td><td>copil</td><td>îi permite să fie mai îngust decât conținutul</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Trucul principal din temă, în miniatură: două carduri cu texte de lungimi diferite. Fiecare e flex pe coloană, iar link-ul are <code>margin-top: auto</code>:</p>
+  <div class="demo">
+    <div class="mini-cards">
+      <div class="mini-card"><div class="mini-media"></div><span class="mini-title">Retry lab</span><span class="mini-text">Inspect attempts and cleanup.</span><span class="mini-link">Open tool</span></div>
+      <div class="mini-card"><div class="mini-media"></div><span class="mini-title">Dataset transformer with an intentionally longer name</span><span class="mini-text">Trace values through a deterministic pipeline.</span><span class="mini-link">Open tool</span></div>
+    </div>
+  </div>
+  <p>Ambele link-uri „Open tool” stau pe aceeași linie, deși textele de deasupra au lungimi diferite.</p>
+
+  <h2 id="grid">CSS Grid</h2>
+  <p>Grid așază elemente pe rânduri și coloane în același timp. Pui <code>display: grid</code> pe părinte și îi spui ce coloane are. Copiii se așază singuri, de la stânga la dreapta, rând cu rând.</p>
+  <div class="demo">
+    <p class="demo-cap"><code>grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem;</code></p>
+    <div class="demo-grid"><span class="box">li 1</span><span class="box">li 2</span><span class="box">li 3</span><span class="box">li 4</span></div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Valoare</th><th>Rezultat</th></tr></thead>
+      <tbody>
+        <tr><td><code>200px 1fr</code></td><td>o coloană fixă de 200px și una care ia restul</td></tr>
+        <tr><td><code>1fr 1fr</code></td><td>două coloane egale</td></tr>
+        <tr><td><code>repeat(4, 1fr)</code></td><td>prescurtare pentru <code>1fr 1fr 1fr 1fr</code></td></tr>
+        <tr><td><code>minmax(0, 1fr)</code></td><td>minim 0, maxim o fracțiune; coloanele rămân egale chiar și cu text lung</td></tr>
+        <tr><td><code>gap: 1rem</code></td><td>spațiu între celule, pe rânduri și pe coloane</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>Flexbox sau Grid?</h3>
+  <p>Flexbox lucrează pe o singură direcție: un rând sau o coloană. Grid lucrează pe două: rânduri și coloane deodată. Tema le folosește pe amândouă: Grid pentru lista de carduri (coloane egale, rânduri aliniate), Flexbox pentru header și pentru interiorul fiecărui card.</p>
+
+  <h2 id="responsive">Responsive și media queries</h2>
+  <p>Responsive înseamnă că aceeași pagină arată bine pe orice ecran. Ai nevoie de trei lucruri:</p>
+  <ol>
+    <li><strong>meta viewport</strong> în HTML. Fără el, telefonul pretinde că are un ecran de ~980px și micșorează pagina.</li>
+    <li><strong>Unități flexibile</strong>: <code>%</code>, <code>fr</code>, <code>rem</code>, <code>max-width</code>, în loc de lățimi fixe în px.</li>
+    <li><strong>Media queries</strong>: reguli care se aplică doar în anumite condiții.</li>
+  </ol>
+  <pre><code>@media (min-width: 40rem) {      <span class="cm">/* doar dacă fereastra are cel puțin 640px */</span>
+  .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}</code></pre>
+  <p><strong>Mobile-first</strong> înseamnă să scrii întâi stilul pentru telefon, fără media query, apoi să adaugi reguli cu <code>min-width</code> pentru ecrane tot mai mari. E mai simplu decât invers, pentru că pe ecranul mic layout-ul e de obicei cel mai simplu: o coloană. Lățimile la care se schimbă layout-ul se numesc <strong>breakpoint-uri</strong>. În temă sunt 40rem și 64rem.</p>
+  <p>Media queries pot verifica și preferințe, nu doar mărimi: <code>prefers-reduced-motion</code>, <code>prefers-color-scheme: dark</code> (tema întunecată a sistemului), <code>orientation: landscape</code>.</p>
+
+  <h2 id="a11y">Accesibilitate</h2>
+  <p>Accesibilitatea, prescurtat <em>a11y</em> (între „a” și „y” sunt 11 litere), înseamnă că pagina poate fi folosită și de oameni care nu văd bine, nu folosesc mouse-ul sau au nevoie de mai puțină mișcare pe ecran. Tema aplică regulile de bază:</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Regula</th><th>În temă</th></tr></thead>
+      <tbody>
+        <tr><td>HTML semantic</td><td><code>header</code>, <code>main</code>, <code>ul</code>, <code>article</code></td></tr>
+        <tr><td>Fiecare control de formular are o etichetă</td><td><code>&lt;label for="topic"&gt;</code></td></tr>
+        <tr><td>Imaginile cu sens au text alternativ (<code>alt</code>); cele decorative sunt ascunse</td><td><code>aria-hidden="true"</code> pe placeholder</td></tr>
+        <tr><td>Focusul de la tastatură se vede</td><td><code>:focus-visible</code> cu contur de 3px</td></tr>
+        <tr><td>Respectă preferința pentru mai puțină mișcare</td><td><code>prefers-reduced-motion</code></td></tr>
+        <tr><td>Ținte de atins de minim 44×44px</td><td><code>min-height: 2.75rem</code> pe butoane</td></tr>
+        <tr><td>Contrast suficient între text și fundal</td><td>text închis pe carduri albe</td></tr>
+        <tr><td>Limba paginii e declarată</td><td><code>&lt;html lang="en"&gt;</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Testul cel mai simplu: lasă mouse-ul deoparte și folosește pagina doar cu <kbd>Tab</kbd>, <kbd>Shift</kbd>+<kbd>Tab</kbd>, <kbd>Enter</kbd> și săgețile.</p>
+
+  <h2 id="js">JavaScript în pagină</h2>
+  <p>În tema 4, JavaScript-ul nu are voie să facă layout-ul. E folosit doar de teste. Ce trebuie să recunoști:</p>
+  <h3>Cum ajunge JavaScript în pagină</h3>
+  <pre><code>&lt;script src="app.js"&gt;&lt;/script&gt;             <span class="cm">← dintr-un fișier extern</span>
+&lt;script&gt; console.log("salut"); &lt;/script&gt;   <span class="cm">← cod direct în pagină</span>
+&lt;script type="module"&gt; … &lt;/script&gt;         <span class="cm">← modul: poate folosi import/export</span></code></pre>
+  <p>Un script <code>type="module"</code> rulează abia după ce browserul a citit tot HTML-ul, deci elementele paginii există deja.</p>
+
+  <h3>DOM: cum găsești și schimbi elemente</h3>
+  <pre><code>const card = document.querySelector(".card");        <span class="cm">// primul element care se potrivește</span>
+const toate = document.querySelectorAll(".card");    <span class="cm">// toate, ca listă</span>
+const select = document.getElementById("topic");     <span class="cm">// după id</span>
+
+card.classList.add("selectat");                      <span class="cm">// adaugă o clasă</span>
+card.querySelector("h2").textContent = "Titlu nou";  <span class="cm">// schimbă un text</span>
+getComputedStyle(card).display;                      <span class="cm">// "flex": stilul final calculat</span>
+card.dataset.stare = "ok";                           <span class="cm">// scrie atributul data-stare="ok"</span></code></pre>
+  <p>Poți încerca oricare linie în Console, pe pagina temei.</p>
+
+  <h3>Evenimente</h3>
+  <pre><code>const select = document.getElementById("topic");
+const buton = document.querySelector(".filters button");
+
+buton.addEventListener("click", (event) =&gt; {
+  event.preventDefault();                <span class="cm">// oprește trimiterea formularului</span>
+  console.log("Filtrul ales:", select.value);
+});</code></pre>
+  <p>Așa ar arăta începutul unui filtru funcțional. În temă butonul nu are niciun cod, de aceea „Apply” doar reîncarcă pagina cu <code>/?</code> la final; am verificat în Chrome.</p>
+
+  <h3>Module: import și export</h3>
+  <pre><code><span class="cm">// src/static-server.js</span>
+export function createStaticServer() { … }    <span class="cm">// face funcția disponibilă altor fișiere</span>
+
+<span class="cm">// tests/browser-smoke.mjs</span>
+import { createStaticServer, listen } from "../src/static-server.js";</code></pre>
+  <p>Varianta cu paranteze, <code>import("/browser-smoke.js")</code>, e un <strong>import dinamic</strong>: încarcă modulul abia când execuția ajunge acolo și întoarce un Promise.</p>
+
+  <h2 id="promise">Promise, async și await</h2>
+  <p>Un <strong>Promise</strong> e un obiect care reprezintă un rezultat care încă nu există, dar va veni mai târziu: o valoare sau o eroare.</p>
+  <p>E ca atunci când comanzi o pizza și primești imediat bonul de comandă. Bonul nu e pizza, dar e o promisiune că o vei primi. Între timp poți face altceva. La final, fie pizza ajunge (promisiunea e <strong>îndeplinită</strong>, <em>fulfilled</em>), fie restaurantul sună că nu mai are blat (promisiunea e <strong>respinsă</strong>, <em>rejected</em>). Până atunci promisiunea e în așteptare (<em>pending</em>).</p>
+  <h3>De ce există</h3>
+  <p>JavaScript execută o singură instrucțiune odată. Dacă ar sta blocat cât citește un fișier sau cât așteaptă un server, toată pagina sau tot serverul ar îngheța. Așa că operațiile lente (fișiere, rețea, timere) îți dau imediat un Promise, iar codul merge mai departe. Când rezultatul e gata, se execută ce ai spus să se întâmple.</p>
+  <h3>Cum îl folosești</h3>
+  <pre><code><span class="cm">// Varianta 1: .then() și .catch()</span>
+readFile("styles.css", "utf8")
+  .then(continut =&gt; console.log("Am citit:", continut))   <span class="cm">// dacă a mers</span>
+  .catch(eroare =&gt; console.log("N-a mers:", eroare));     <span class="cm">// dacă a eșuat</span>
+
+<span class="cm">// Varianta 2: async / await (mai ușor de citit)</span>
+async function citeste() {
+  try {
+    const continut = await readFile("styles.css", "utf8");  <span class="cm">// așteaptă aici</span>
+    console.log("Am citit:", continut);
+  } catch (eroare) {
+    console.log("N-a mers:", eroare);
+  }
+}</code></pre>
+  <p><code>await</code> înseamnă „așteaptă până se termină promisiunea și dă-mi rezultatul”. Se poate folosi doar într-o funcție <code>async</code> sau la nivelul de sus al unui modul.</p>
+  <h3>Unde apar în proiect</h3>
+  <ul>
+    <li><strong>Comanda de pornire</strong>: <code>import(…).then(m =&gt; m.listen(…)).then(console.log)</code> e un lanț de promisiuni. Fiecare <code>.then</code> așteaptă pasul anterior, de aceea adresa apare abia după ce serverul chiar ascultă.</li>
+    <li><strong>Funcția <code>listen</code></strong> creează un Promise cu <code>new Promise((resolve, reject) =&gt; …)</code>. Apelează <code>resolve</code> când serverul a pornit și <code>reject</code> dacă portul e ocupat. În codul profesorului se numesc scurt <code>r</code> și <code>j</code>.</li>
+    <li><strong>Serverul</strong>: <code>res.end(await readFile(file))</code> așteaptă citirea fișierului, apoi îl trimite.</li>
+    <li><strong>Bug-ul care oprea serverul</strong> era o promisiune respinsă pe care n-o prindea nimeni (<em>unhandled rejection</em>). Când o eroare dintr-o funcție <code>async</code> nu ajunge într-un <code>catch</code>, Node.js oprește tot procesul.</li>
+  </ul>
+  <h3>Încearcă singur</h3>
+  <p>Deschide Console (<kbd>F12</kbd>) și lipește:</p>
+  <pre><code>const pizza = new Promise(resolve =&gt; setTimeout(() =&gt; resolve("🍕 a sosit!"), 2000));
+pizza.then(x =&gt; console.log(x));
+console.log("Între timp fac altceva...");</code></pre>
+  <p>Apare întâi „Între timp fac altceva...” și abia după 2 secunde „🍕 a sosit!”. Codul nu a stat să aștepte: a mers mai departe, iar promisiunea s-a îndeplinit mai târziu.</p>
+
+  <!-- ===================================================== PARTEA 2 -->
+  <div class="part" id="partea-2">
+    <p class="part-num">Partea 2</p>
+    <p class="part-name">Tema 4, proiectul 1</p>
+    <p>Tema cere să modifici <strong>doar</strong> <code>student/public/styles.css</code>. HTML-ul, serverul și testele rămân cum sunt. Pagina trebuie să arate 1 coloană de carduri pe telefon, 2 pe tabletă și 4 pe desktop.</p>
+  </div>
+
+  <h2 id="solutie">Soluția CSS</h2>
   <figure class="ruler">
     <div class="ruler-track" aria-hidden="true">
       <span class="mark top at50">40rem</span>
@@ -190,7 +872,7 @@
     </figure>
   </div>
 
-  <p>Mai jos e fișierul complet, împărțit pe grupuri de reguli. Sub fiecare grup scrie ce schimbă pe pagină.</p>
+  <p>Mai jos e fișierul complet, împărțit pe grupuri de reguli. Sub fiecare grup scrie ce schimbă pe pagină. Noțiunile folosite sunt explicate în <a href="#partea-1">Partea 1</a>.</p>
 
   <h3>1. Variabile (design tokens)</h3>
   <pre><code>:root {
@@ -208,8 +890,8 @@
 }</code></pre>
   <ul>
     <li><code>:root</code> este elementul <code>&lt;html&gt;</code>. Variabilele definite aici se pot folosi oriunde cu <code>var(--nume)</code>.</li>
-    <li>Tema cere variabile cel puțin pentru culori, spațiere și colțuri rotunjite. Primele 5 culori și <code>--space</code> / <code>--radius</code> erau date. Eu am adăugat <code>--muted</code> (text secundar), <code>--accent-strong</code> (culoarea de hover), <code>--accent-soft</code> (pentru gradient) și <code>--space-sm</code> (spațiu mic).</li>
-    <li>Avantajul: schimbi culoarea de accent într-un singur loc și se schimbă peste tot. Testul de regresie verifică și că orice <code>var(--x)</code> folosit este definit.</li>
+    <li>Tema cere variabile cel puțin pentru culori, spațiere și colțuri rotunjite. Primele 5 culori, <code>--space</code> și <code>--radius</code> erau date. Am adăugat <code>--muted</code> (text secundar), <code>--accent-strong</code> (culoarea de hover), <code>--accent-soft</code> (pentru gradient) și <code>--space-sm</code> (spațiu mic).</li>
+    <li>Avantajul: schimbi culoarea de accent într-un singur loc și se schimbă peste tot. Testul de regresie verifică și că orice <code>var(--x)</code> folosit e definit.</li>
   </ul>
 
   <h3>2. Baza: box model și tipografie</h3>
@@ -234,11 +916,11 @@ p {
   overflow-wrap: anywhere;
 }</code></pre>
   <ul>
-    <li><code>box-sizing: border-box</code>: lățimea unui element include padding-ul și border-ul. Fără el, un element cu <code>width: 100%</code> și <code>padding: 16px</code> ar avea în realitate 100% + 32px și ar ieși din părinte. <code>*</code> se aplică pe toate elementele, iar <code>::before</code>/<code>::after</code> acoperă și pseudo-elementele.</li>
-    <li><code>margin: 0</code>: browserul pune implicit 8px în jurul paginii. Îi scoatem și controlăm spațiul noi.</li>
+    <li><code>box-sizing: border-box</code>: lățimea unui element include padding-ul și chenarul (vezi <a href="#box-model">Box model</a>).</li>
+    <li><code>margin: 0</code> scoate marginea implicită de 8px a browserului.</li>
     <li><code>system-ui</code> folosește fontul sistemului (Segoe UI pe Windows, San Francisco pe Mac). Tema cere un „readable system font”, iar restul listei sunt rezerve. <code>line-height: 1.5</code> lasă aer între rânduri.</li>
-    <li><code>background: var(--canvas)</code> dă fundalul gri-deschis. Cardurile albe ies în evidență pe el, deci e contrastul de fundal cerut.</li>
-    <li><code>overflow-wrap: anywhere</code>: un cuvânt prea lung pentru rând se poate rupe oriunde, în loc să împingă pagina în lateral. Detalii la <a href="#bonus">exercițiul bonus</a>.</li>
+    <li><code>background: var(--canvas)</code> dă fundalul gri-deschis, pe care ies în evidență cardurile albe. Ăsta e contrastul de fundal cerut.</li>
+    <li><code>overflow-wrap: anywhere</code>: un cuvânt prea lung se poate rupe oriunde, în loc să împingă pagina în lateral (vezi <a href="#bonus">exercițiul bonus</a>).</li>
   </ul>
 
   <h3>3. Containerul centrat</h3>
@@ -252,7 +934,7 @@ main {
     <li><code>max-width: 72rem</code> (1152px): conținutul nu se lățește peste atât pe ecrane mari.</li>
     <li><code>margin-inline: auto</code> pune margini egale stânga-dreapta, deci blocul stă pe centru. La 1280px rămân 64px liberi pe fiecare parte.</li>
     <li><code>padding</code> de 16px ține textul departe de marginea ecranului pe telefon.</li>
-    <li>Regula se pune pe <code>header</code> și <code>main</code> separat, pentru că HTML-ul nu are un div care să le cuprindă pe amândouă și nu ai voie să adaugi unul.</li>
+    <li>Regula se pune pe <code>header</code> și pe <code>main</code> separat, pentru că HTML-ul nu are un <code>div</code> care să le cuprindă pe amândouă și nu ai voie să adaugi unul.</li>
   </ul>
 
   <h3>4. Header-ul cu Flexbox și controalele</h3>
@@ -306,11 +988,11 @@ button:hover {
 }</code></pre>
   <ul>
     <li><code>display: flex</code> pune titlul (<code>h1</code>) și formularul pe același rând.</li>
-    <li><code>flex-wrap: wrap</code>: dacă nu încap (la 320px), formularul trece pe rândul următor în loc să iasă din ecran. Asta e cerința „title and filters wrap”.</li>
-    <li><code>justify-content: space-between</code> duce titlul la stânga și filtrele la dreapta. <code>align-items: center</code> le centrează pe verticală.</li>
-    <li><code>gap</code> pune spațiu constant între elemente, inclusiv între rânduri când se rup. E mai sigur decât margini puse pe fiecare element.</li>
-    <li><code>.filters</code> e tot un flex cu wrap, pentru „Topic” + listă + buton.</li>
-    <li><code>font: inherit</code>: controalele de formular au implicit un font mai mic, al lor. Așa preiau fontul paginii.</li>
+    <li><code>flex-wrap: wrap</code>: dacă nu încap, la 320px, formularul trece pe rândul următor în loc să iasă din ecran. Asta e cerința „title and filters wrap”.</li>
+    <li><code>justify-content: space-between</code> duce titlul la stânga și filtrele la dreapta. <code>align-items: center</code> le aliniază pe verticală.</li>
+    <li><code>gap</code> pune spațiu constant între elemente, inclusiv între rânduri când se rup.</li>
+    <li><code>.filters</code> e tot un flex cu wrap, pentru eticheta „Topic”, listă și buton.</li>
+    <li><code>font: inherit</code> face controalele să preia fontul paginii (vezi <a href="#css">moștenirea</a>).</li>
     <li><code>min-height: 2.75rem</code> (44px) e mărimea minimă recomandată ca să atingi comod cu degetul.</li>
     <li><code>calc(var(--radius) / 2)</code>: colțuri mai mici decât la carduri, dar derivate din aceeași variabilă.</li>
     <li>Butonul primește fundal albastru și text alb. <code>transition</code> face ca hover-ul (<code>:hover</code>, culoare mai închisă) să se schimbe lin, în 150ms.</li>
@@ -342,12 +1024,11 @@ button:hover {
   }
 }</code></pre>
   <ul>
-    <li><code>&lt;ul&gt;</code> are implicit buline, margine și 40px padding în stânga. <code>list-style: none</code>, <code>margin: 0</code> și <code>padding: 0</code> le scot.</li>
-    <li><code>display: grid</code> transformă lista într-un grid. Copiii direcți (cele 4 <code>&lt;li&gt;</code>) devin celulele lui.</li>
-    <li><code>grid-template-columns: minmax(0, 1fr)</code> înseamnă o coloană care ia tot spațiul. <strong>De ce nu simplu <code>1fr</code>?</strong> <code>1fr</code> înseamnă de fapt <code>minmax(auto, 1fr)</code>: coloana nu poate fi mai îngustă decât cel mai lung cuvânt din ea. Cu <code>0</code> ca minim, coloanele rămân egale chiar dacă un card are text foarte lung.</li>
-    <li><strong>Mobile-first:</strong> stilul de bază e pentru telefon. <code>@media (min-width: 40rem)</code> se aplică de la 640px în sus și trece la 2 coloane egale. <code>repeat(2, …)</code> e prescurtarea pentru <code>minmax(0,1fr) minmax(0,1fr)</code>.</li>
-    <li>De la 64rem (1024px) trecem la 4 coloane. Ordinea contează: la 1280px ambele media queries sunt adevărate, iar ultima scrisă câștigă.</li>
-    <li><code>.card-grid &gt; li { display: flex }</code>: grid-ul întinde fiecare <code>&lt;li&gt;</code> pe toată înălțimea rândului, dar cardul din interior nu ar umple-o singur. Dacă <code>li</code> e flex și cardul are <code>flex: 1</code> (secțiunea următoare), cardul umple tot <code>li</code>-ul. Așa toate cardurile de pe un rând au aceeași înălțime.</li>
+    <li><code>list-style: none</code>, <code>margin: 0</code> și <code>padding: 0</code> scot bulinele și spațiile implicite ale lui <code>&lt;ul&gt;</code>.</li>
+    <li><code>display: grid</code> transformă lista într-un grid. Copiii direcți, cele 4 <code>&lt;li&gt;</code>, devin celulele lui.</li>
+    <li><code>minmax(0, 1fr)</code> înseamnă o coloană care ia tot spațiul. <strong>De ce nu simplu <code>1fr</code>?</strong> <code>1fr</code> înseamnă de fapt <code>minmax(auto, 1fr)</code>: coloana nu poate fi mai îngustă decât cel mai lung cuvânt din ea. Cu <code>0</code> ca minim, coloanele rămân egale chiar dacă un card are text foarte lung.</li>
+    <li><strong>Mobile-first:</strong> stilul de bază e pentru telefon. De la 40rem (640px) trece la 2 coloane egale, iar de la 64rem (1024px) la 4. La 1280px ambele media queries sunt adevărate, iar ultima scrisă câștigă.</li>
+    <li><code>.card-grid &gt; li { display: flex }</code>: grid-ul întinde fiecare <code>&lt;li&gt;</code> pe toată înălțimea rândului, dar cardul din interior nu ar umple-o singur. Dacă <code>li</code> e flex și cardul are <code>flex: 1</code>, cardul umple tot <code>li</code>-ul. Așa toate cardurile de pe un rând au aceeași înălțime.</li>
   </ul>
 
   <h3>6. Cardul cu Flexbox pe coloană</h3>
@@ -395,15 +1076,15 @@ button:hover {
   text-decoration-thickness: 2px;
 }</code></pre>
   <ul>
-    <li><code>flex: 1</code> face cardul să umple <code>&lt;li&gt;</code>-ul, ca să aibă aceeași înălțime ca vecinii.</li>
-    <li><code>min-width: 0</code>: un element flex nu poate fi implicit mai îngust decât conținutul lui. Cu 0, cardul rămâne cât coloana, iar textul lung se rupe în loc să lățească cardul.</li>
+    <li><code>flex: 1</code> face cardul să umple <code>&lt;li&gt;</code>-ul, deci să aibă aceeași înălțime ca vecinii.</li>
+    <li><code>min-width: 0</code>: un element flex nu poate fi implicit mai îngust decât conținutul lui. Cu 0, cardul rămâne cât coloana, iar textul lung se rupe în loc să-l lățească.</li>
     <li><code>display: flex</code> + <code>flex-direction: column</code> pune imaginea, titlul, textul și link-ul unul sub altul, cu <code>gap</code> între ele.</li>
-    <li><code>padding</code>, <code>border</code> și <code>border-radius</code> dau aspectul de card cerut: chenar, colțuri rotunjite, spațiu interior egal.</li>
-    <li><code>.card-media</code> e un <code>div</code> gol (placeholder pentru imagine). <code>aspect-ratio: 16 / 9</code> calculează înălțimea din lățime: la un card de 288px lățime iese 162px înălțime. Nu există nicio înălțime fixă în px, care e interzisă. Gradientul îl face „colored placeholder”.</li>
-    <li><code>margin: 0</code> pe <code>h2</code> și <code>p</code>: scoate marginile implicite, ca tot spațiul să vină din <code>gap</code> și să fie egal.</li>
-    <li><code>margin-top: auto</code> pe link e trucul principal. Într-un flex pe coloană, marginea <code>auto</code> ia tot spațiul liber de deasupra, deci link-ul coboară la baza cardului. Cum cardurile de pe un rând au aceeași înălțime, toate „Open tool” stau pe aceeași linie. Am măsurat: la 1280px toate au baza la exact 423px.</li>
+    <li><code>padding</code>, <code>border</code> și <code>border-radius</code> dau aspectul de card cerut.</li>
+    <li><code>aspect-ratio: 16 / 9</code> calculează înălțimea placeholder-ului din lățime: la 288px lățime iese 162px. Nu există nicio înălțime fixă în px, care e interzisă. Gradientul îl face un „colored placeholder”.</li>
+    <li><code>margin: 0</code> pe <code>h2</code> și <code>p</code> scoate marginile implicite, ca tot spațiul să vină din <code>gap</code>.</li>
+    <li><code>margin-top: auto</code> pe link e trucul principal: într-un flex pe coloană, marginea <code>auto</code> ia tot spațiul liber de deasupra, deci link-ul coboară la baza cardului. Am măsurat: la 1280px toate cele patru link-uri au baza la exact 423px.</li>
     <li><code>align-self: flex-start</code> împiedică link-ul să se întindă pe toată lățimea, deci conturul de focus înconjoară doar textul. <code>padding-block</code> mărește zona de click pe verticală.</li>
-    <li>La hover se schimbă doar culoarea și grosimea sublinierii, nu și <code>outline</code>. Așa hover-ul nu ascunde focusul, cum cere tema.</li>
+    <li>La hover se schimbă culoarea și grosimea sublinierii, nu și <code>outline</code>. Așa hover-ul nu ascunde focusul.</li>
   </ul>
 
   <h3>7. Accesibilitate: focus vizibil și mișcare redusă</h3>
@@ -422,24 +1103,250 @@ select:focus-visible {
   }
 }</code></pre>
   <ul>
-    <li><code>:focus-visible</code> se aplică atunci când browserul consideră că utilizatorul are nevoie să vadă focusul, adică la navigarea cu <kbd>Tab</kbd>, nu la click cu mouse-ul. Cine folosește tastatura vede clar unde se află, iar cine folosește mouse-ul nu vede contururi în plus.</li>
+    <li><code>:focus-visible</code> se aplică atunci când browserul consideră că trebuie să vezi focusul, adică la navigarea cu <kbd>Tab</kbd>, nu la click cu mouse-ul.</li>
     <li><code>3px</code>: testul din browser cere un contur de minim 3px. <code>outline-offset</code> îl depărtează puțin de element, ca să se vadă și pe butonul albastru.</li>
     <li><code>prefers-reduced-motion: reduce</code> e adevărat când utilizatorul a cerut în sistem mai puține animații. Pe Windows e Settings → Accessibility → Visual effects → Animation effects, pe macOS e Reduce motion. Atunci oprim toate tranzițiile.</li>
-    <li><code>!important</code> e necesar aici: selectorul <code>*</code> are specificitate 0 și ar pierde în fața lui <code>.card a</code>, care are o tranziție. E unul din puținele cazuri în care <code>!important</code> e corect, pentru că o preferință de accesibilitate trebuie să câștige.</li>
+    <li><code>!important</code> e necesar aici (vezi <a href="#cascada">specificitatea</a>): <code>*</code> are 0,0,0 și ar pierde în fața lui <code>.card a</code>.</li>
   </ul>
 
-  <!-- ======================================================= -->
+  <h2 id="public">Folderul public, fișier cu fișier</h2>
+  <p>Folderul <code>public/</code> conține tot ce primește browserul. Serverul transformă fiecare fișier într-o adresă: <code>public/index.html</code> devine <code>/</code>, <code>public/styles.css</code> devine <code>/styles.css</code>, iar <code>public/browser-smoke.js</code> devine <code>/browser-smoke.js</code>. Restul proiectului (serverul, testele) nu poate fi cerut din browser.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Fișier</th><th>Rol</th><th>Îl modifici în temă?</th></tr></thead>
+      <tbody>
+        <tr><td><code>index.html</code></td><td>structura și conținutul paginii</td><td>nu</td></tr>
+        <tr><td><code>styles.css</code></td><td>aspectul paginii: soluția ta</td><td><strong>da, doar pe acesta</strong></td></tr>
+        <tr><td><code>browser-smoke.js</code></td><td>verificări automate care rulează în pagină</td><td>nu</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 id="index-html">index.html, rând cu rând</h3>
+  <pre><code><span class="ln">1</span>&lt;!doctype html&gt;
+<span class="ln">2</span>&lt;html lang="en"&gt;
+<span class="ln">3</span>  &lt;head&gt;
+<span class="ln">4</span>    &lt;meta charset="utf-8"&gt;
+<span class="ln">5</span>    &lt;meta name="viewport" content="width=device-width,initial-scale=1"&gt;
+<span class="ln">6</span>    &lt;title&gt;Tool Catalog&lt;/title&gt;
+<span class="ln">7</span>    &lt;link rel="stylesheet" href="/styles.css"&gt;
+<span class="ln">8</span>  &lt;/head&gt;
+<span class="ln">9</span>  &lt;body&gt;
+<span class="ln">10</span>    &lt;header class="site-header"&gt;
+<span class="ln">11</span>      &lt;h1&gt;Web lab tools&lt;/h1&gt;
+<span class="ln">12</span>      &lt;form class="filters"&gt;
+<span class="ln">13</span>        &lt;label for="topic"&gt;Topic&lt;/label&gt;
+<span class="ln">14</span>        &lt;select id="topic"&gt;
+<span class="ln">15</span>          &lt;option&gt;All&lt;/option&gt;
+<span class="ln">16</span>          &lt;option&gt;HTTP&lt;/option&gt;
+<span class="ln">17</span>          &lt;option&gt;Browser&lt;/option&gt;
+<span class="ln">18</span>        &lt;/select&gt;
+<span class="ln">19</span>        &lt;button&gt;Apply&lt;/button&gt;
+<span class="ln">20</span>      &lt;/form&gt;
+<span class="ln">21</span>    &lt;/header&gt;
+<span class="ln">22</span>
+<span class="ln">23</span>    &lt;main&gt;
+<span class="ln">24</span>      &lt;ul class="card-grid"&gt;
+<span class="ln">25</span>        &lt;li&gt;
+<span class="ln">26</span>          &lt;article class="card"&gt;
+<span class="ln">27</span>            &lt;div class="card-media" aria-hidden="true"&gt;&lt;/div&gt;
+<span class="ln">28</span>            &lt;h2&gt;Request inspector&lt;/h2&gt;
+<span class="ln">29</span>            &lt;p&gt;Compare methods, headers, status codes, and representations.&lt;/p&gt;
+<span class="ln">30</span>            &lt;a href="#inspector"&gt;Open tool&lt;/a&gt;
+<span class="ln">31</span>          &lt;/article&gt;
+<span class="ln">32</span>        &lt;/li&gt;
+<span class="ln">33</span>        &lt;li&gt;
+<span class="ln">34</span>          &lt;article class="card"&gt;
+<span class="ln">35</span>            &lt;div class="card-media" aria-hidden="true"&gt;&lt;/div&gt;
+<span class="ln">36</span>            &lt;h2&gt;Dataset transformer with an intentionally longer name&lt;/h2&gt;
+<span class="ln">37</span>            &lt;p&gt;Trace values through a deterministic pipeline.&lt;/p&gt;
+<span class="ln">38</span>            &lt;a href="#dataset"&gt;Open tool&lt;/a&gt;
+<span class="ln">39</span>          &lt;/article&gt;
+<span class="ln">40</span>        &lt;/li&gt;
+<span class="ln">41</span>        &lt;li&gt;
+<span class="ln">42</span>          &lt;article class="card"&gt;
+<span class="ln">43</span>            &lt;div class="card-media" aria-hidden="true"&gt;&lt;/div&gt;
+<span class="ln">44</span>            &lt;h2&gt;Event explorer&lt;/h2&gt;
+<span class="ln">45</span>            &lt;p&gt;
+<span class="ln">46</span>              Observe target, bubbling, and listener boundaries in a changing
+<span class="ln">47</span>              tree.
+<span class="ln">48</span>            &lt;/p&gt;
+<span class="ln">49</span>            &lt;a href="#events"&gt;Open tool&lt;/a&gt;
+<span class="ln">50</span>          &lt;/article&gt;
+<span class="ln">51</span>        &lt;/li&gt;
+<span class="ln">52</span>        &lt;li&gt;
+<span class="ln">53</span>          &lt;article class="card"&gt;
+<span class="ln">54</span>            &lt;div class="card-media" aria-hidden="true"&gt;&lt;/div&gt;
+<span class="ln">55</span>            &lt;h2&gt;Retry lab&lt;/h2&gt;
+<span class="ln">56</span>            &lt;p&gt;Inspect attempts and cleanup.&lt;/p&gt;
+<span class="ln">57</span>            &lt;a href="#retry"&gt;Open tool&lt;/a&gt;
+<span class="ln">58</span>          &lt;/article&gt;
+<span class="ln">59</span>        &lt;/li&gt;
+<span class="ln">60</span>      &lt;/ul&gt;
+<span class="ln">61</span>    &lt;/main&gt;
+<span class="ln">62</span>
+<span class="ln">63</span>    &lt;script type="module"&gt;
+<span class="ln">64</span>      if (new URLSearchParams(location.search).has("browser-smoke")) {
+<span class="ln">65</span>        import("/browser-smoke.js");
+<span class="ln">66</span>      }
+<span class="ln">67</span>    &lt;/script&gt;
+<span class="ln">68</span>  &lt;/body&gt;
+<span class="ln">69</span>&lt;/html&gt;</code></pre>
+  <dl class="lines">
+    <dt>Rândul 1 · &lt;!doctype html&gt;</dt>
+    <dd>Spune browserului că pagina e HTML modern (HTML5). Fără el, browserul intră în <em>quirks mode</em>, un mod de compatibilitate cu site-urile din anii 2000, în care unele reguli CSS funcționează altfel.</dd>
+    <dt>Rândul 2 · &lt;html lang="en"&gt;</dt>
+    <dd>Rădăcina documentului; toate celelalte elemente sunt în el. <code>lang="en"</code> spune că textul e în engleză, ca cititoarele de ecran să-l pronunțe corect și browserul să ofere traducere.</dd>
+    <dt>Rândurile 3–8 · &lt;head&gt;</dt>
+    <dd>Informații despre pagină, care nu apar pe ecran.</dd>
+    <dt>Rândul 4 · &lt;meta charset="utf-8"&gt;</dt>
+    <dd>Codificarea caracterelor. UTF-8 acceptă orice caracter, inclusiv ă, ș, ț și emoji. Fără ea, diacriticele pot apărea ca semne ciudate.</dd>
+    <dt>Rândul 5 · &lt;meta name="viewport" …&gt;</dt>
+    <dd><code>width=device-width</code>: lățimea paginii e lățimea reală a ecranului. <code>initial-scale=1</code>: fără zoom la deschidere. Fără acest rând, telefonul ar afișa pagina ca pe un ecran de ~980px, micșorată, iar media queries n-ar funcționa corect.</dd>
+    <dt>Rândul 6 · &lt;title&gt;Tool Catalog&lt;/title&gt;</dt>
+    <dd>Textul din tab-ul browserului, din istoric și din rezultatele căutării. E diferit de <code>&lt;h1&gt;</code>, care e titlul vizibil pe pagină.</dd>
+    <dt>Rândul 7 · &lt;link rel="stylesheet" href="/styles.css"&gt;</dt>
+    <dd>Leagă foaia de stil: <code>rel</code> spune ce fel de legătură e, iar <code>href</code> unde e fișierul. <code>/styles.css</code> începe cu <code>/</code>, deci e o cale absolută, de la rădăcina site-ului. De aceea pagina are nevoie de server: deschisă cu dublu-click (<code>file://</code>), calea ar arăta spre rădăcina discului și CSS-ul nu s-ar încărca.</dd>
+    <dt>Rândul 9 · &lt;body&gt;</dt>
+    <dd>Tot ce se vede pe pagină.</dd>
+    <dt>Rândul 10 · &lt;header class="site-header"&gt;</dt>
+    <dd>Antetul paginii. E element semantic, iar clasa <code>site-header</code> îl leagă de regula CSS care îl face flex.</dd>
+    <dt>Rândul 11 · &lt;h1&gt;Web lab tools&lt;/h1&gt;</dt>
+    <dd>Titlul principal al paginii. Titlurile merg de la <code>h1</code> (cel mai important, de obicei unul pe pagină) la <code>h6</code>. Cardurile folosesc <code>h2</code>, pentru că sunt subtitluri sub <code>h1</code>.</dd>
+    <dt>Rândul 12 · &lt;form class="filters"&gt;</dt>
+    <dd>Un formular. Nu are <code>action</code>, deci se trimite la aceeași pagină, și nu are <code>method</code>, deci folosește GET. Lista nu are atributul <code>name</code>, deci nu se trimite nicio valoare. Rezultatul: „Apply” reîncarcă pagina cu <code>/?</code> la final.</dd>
+    <dt>Rândul 13 · &lt;label for="topic"&gt;Topic&lt;/label&gt;</dt>
+    <dd>Eticheta listei. <code>for="topic"</code> o leagă de elementul cu <code>id="topic"</code>: un click pe „Topic” mută focusul în listă, iar cititorul de ecran citește „Topic” când ajungi pe ea.</dd>
+    <dt>Rândurile 14–18 · &lt;select id="topic"&gt; și &lt;option&gt;</dt>
+    <dd>O listă derulantă cu trei variante. Fiecare <code>&lt;option&gt;</code> e o variantă. Fără atributul <code>value</code>, valoarea e chiar textul (<code>"All"</code>, <code>"HTTP"</code>, <code>"Browser"</code>).</dd>
+    <dt>Rândul 19 · &lt;button&gt;Apply&lt;/button&gt;</dt>
+    <dd>Un buton fără <code>type</code>. Într-un formular, tipul implicit e <code>submit</code>, deci un click trimite formularul. Ca să nu trimită nimic, s-ar scrie <code>type="button"</code>.</dd>
+    <dt>Rândurile 20–21 · &lt;/form&gt; &lt;/header&gt;</dt>
+    <dd>Închid formularul și antetul, în ordinea inversă deschiderii.</dd>
+    <dt>Rândul 23 · &lt;main&gt;</dt>
+    <dd>Conținutul principal, unul singur pe pagină. Cititoarele de ecran au o scurtătură care sare direct aici.</dd>
+    <dt>Rândul 24 · &lt;ul class="card-grid"&gt;</dt>
+    <dd>O listă neordonată (<em>unordered list</em>): cardurile sunt o colecție de elemente asemănătoare. Clasa o leagă de regula care o face grid.</dd>
+    <dt>Rândul 25 · &lt;li&gt;</dt>
+    <dd>Un element al listei (<em>list item</em>). Fiecare card stă într-un <code>li</code>, iar <code>li</code>-urile devin celulele grid-ului.</dd>
+    <dt>Rândul 26 · &lt;article class="card"&gt;</dt>
+    <dd>Cardul propriu-zis. <code>article</code> înseamnă o bucată de conținut care are sens și singură.</dd>
+    <dt>Rândul 27 · &lt;div class="card-media" aria-hidden="true"&gt;&lt;/div&gt;</dt>
+    <dd>Un <code>div</code> gol, locul unde ar sta imaginea. Mărimea și culoarea i le dă CSS-ul. <code>aria-hidden="true"</code> îl ascunde de cititoarele de ecran, pentru că e pur decorativ. O imagine reală ar fi un <code>&lt;img src="…" alt="descriere"&gt;</code>.</dd>
+    <dt>Rândurile 28–29 · &lt;h2&gt; și &lt;p&gt;</dt>
+    <dd>Titlul cardului și descrierea (<code>p</code> = paragraf).</dd>
+    <dt>Rândul 30 · &lt;a href="#inspector"&gt;Open tool&lt;/a&gt;</dt>
+    <dd>Un link (<code>a</code> = <em>anchor</em>). <code>href="#inspector"</code> duce la elementul cu <code>id="inspector"</code> de pe aceeași pagină. Un astfel de element nu există, așa că link-ul doar adaugă <code>#inspector</code> în adresă și nu sare nicăieri; am verificat în Chrome. E un placeholder.</dd>
+    <dt>Rândurile 33–59 · celelalte trei carduri</dt>
+    <dd>Au aceeași structură, dar texte alese ca să testeze layout-ul. Cardul 2 are un titlu lung, deci se rupe pe mai multe rânduri. Cardul 3 are paragraful scris pe trei rânduri în cod, dar afișat continuu, pentru că spațiile se comprimă. Cardul 4 are un text scurt. Așa cardurile au conținut de înălțimi diferite, iar tu trebuie să aliniezi link-urile jos.</dd>
+    <dt>Rândul 63 · &lt;script type="module"&gt;</dt>
+    <dd>Un script JavaScript scris direct în pagină, ca modul. Rulează după ce s-a citit tot HTML-ul.</dd>
+    <dt>Rândul 64 · if (new URLSearchParams(location.search).has("browser-smoke"))</dt>
+    <dd><code>location.search</code> e partea din adresă care începe cu <code>?</code>, adică <code>"?browser-smoke"</code> când rulează testul. <code>URLSearchParams</code> o desface în parametri, iar <code>.has(…)</code> verifică dacă există cel căutat. Când deschizi pagina normal, condiția e falsă și nu se întâmplă nimic.</dd>
+    <dt>Rândul 65 · import("/browser-smoke.js");</dt>
+    <dd>Import dinamic: browserul descarcă și rulează <code>browser-smoke.js</code> doar când e nevoie de el.</dd>
+    <dt>Rândurile 67–69 · &lt;/script&gt; &lt;/body&gt; &lt;/html&gt;</dt>
+    <dd>Închid scriptul, corpul și documentul.</dd>
+  </dl>
+
+  <h3 id="harta-css">Ce regulă CSS stilizează fiecare element</h3>
+  <p><code>styles.css</code> e explicat pe grupuri în <a href="#solutie">Soluția CSS</a>. Tabelul de mai jos leagă fiecare element din <code>index.html</code> de regulile care îl ating:</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Element HTML</th><th>Reguli CSS</th></tr></thead>
+      <tbody>
+        <tr><td>toate</td><td><code>*, *::before, *::after</code>, plus blocul <code>prefers-reduced-motion</code></td></tr>
+        <tr><td><code>&lt;html&gt;</code></td><td><code>:root</code> (variabilele)</td></tr>
+        <tr><td><code>&lt;body&gt;</code></td><td><code>body</code></td></tr>
+        <tr><td><code>&lt;header class="site-header"&gt;</code></td><td><code>.site-header, main</code> · <code>.site-header</code></td></tr>
+        <tr><td><code>&lt;h1&gt;</code></td><td><code>h1, h2, p</code> · <code>.site-header h1</code></td></tr>
+        <tr><td><code>&lt;form class="filters"&gt;</code></td><td><code>.filters</code></td></tr>
+        <tr><td><code>&lt;label&gt;</code></td><td><code>.filters label</code></td></tr>
+        <tr><td><code>&lt;select&gt;</code></td><td><code>select, button</code> · <code>select:focus-visible</code></td></tr>
+        <tr><td><code>&lt;button&gt;</code></td><td><code>select, button</code> · <code>button</code> · <code>button:hover</code> · <code>button:focus-visible</code></td></tr>
+        <tr><td><code>&lt;main&gt;</code></td><td><code>.site-header, main</code></td></tr>
+        <tr><td><code>&lt;ul class="card-grid"&gt;</code></td><td><code>.card-grid</code> + cele două <code>@media</code></td></tr>
+        <tr><td><code>&lt;li&gt;</code></td><td><code>.card-grid &gt; li</code></td></tr>
+        <tr><td><code>&lt;article class="card"&gt;</code></td><td><code>.card</code></td></tr>
+        <tr><td><code>&lt;div class="card-media"&gt;</code></td><td><code>.card-media</code></td></tr>
+        <tr><td><code>&lt;h2&gt;</code></td><td><code>h1, h2, p</code> · <code>.card h2</code></td></tr>
+        <tr><td><code>&lt;p&gt;</code></td><td><code>h1, h2, p</code> · <code>.card p</code></td></tr>
+        <tr><td><code>&lt;a&gt;</code></td><td><code>.card a</code> · <code>.card a:hover</code> · <code>a:focus-visible</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Ca să vezi asta direct: în DevTools → Elements selectezi un element, iar panoul <strong>Styles</strong> din dreapta arată toate regulile care îl ating, în ordinea priorității. Cele suprascrise apar tăiate.</p>
+
+  <h3 id="browser-smoke">browser-smoke.js, rând cu rând</h3>
+  <p>Rulează <em>în pagină</em>, după ce CSS-ul a fost aplicat, deci verifică ce a calculat browserul, nu ce scrie în fișier. În repo, rândul 7 e un singur rând lung; aici e formatat pe mai multe:</p>
+  <pre><code>const grid = document.querySelector(".card-grid");
+const header = document.querySelector(".site-header");
+const card = document.querySelector(".card");
+const link = card.querySelector("a");
+link.focus();
+const columns = getComputedStyle(grid).gridTemplateColumns.split(" ").filter(Boolean).length;
+const checks = {
+  columns,
+  headerFlex: getComputedStyle(header).display === "flex",
+  cardFlex: getComputedStyle(card).display === "flex",
+  noOverflow: document.documentElement.scrollWidth &lt;= document.documentElement.clientWidth,
+  focusVisible: parseFloat(getComputedStyle(link).outlineWidth) &gt;= 3,
+  reducedMotion: !matchMedia("(prefers-reduced-motion: reduce)").matches
+    || getComputedStyle(link).transitionDuration.split(",").every((value) =&gt; parseFloat(value) === 0)
+};
+document.documentElement.dataset.columns = String(columns);
+document.documentElement.dataset.viewport = String(innerWidth);
+document.documentElement.dataset.browserSmoke = Object.values(checks).every(Boolean) ? "pass" : "fail";
+
+document.documentElement.dataset.reducedMotion = String(matchMedia("(prefers-reduced-motion: reduce)").matches);</code></pre>
+  <dl class="lines">
+    <dt>Rândurile 1–3 · const … = document.querySelector(…)</dt>
+    <dd><code>const</code> declară o variabilă care nu va primi altă valoare. <code>document</code> e pagina, iar <code>querySelector</code> întoarce primul element care se potrivește selectorului CSS dat, sau <code>null</code> dacă nu găsește nimic. Aici: grid-ul, header-ul și primul card.</dd>
+    <dt>Rândul 4 · card.querySelector("a")</dt>
+    <dd>Același lucru, dar caută doar în interiorul cardului: primul link „Open tool”.</dd>
+    <dt>Rândul 5 · link.focus()</dt>
+    <dd>Mută focusul pe link, ca și cum ai fi ajuns acolo cu <kbd>Tab</kbd>. Așa se activează <code>:focus-visible</code> și se poate măsura conturul.</dd>
+    <dt>Rândul 6 · columns</dt>
+    <dd><code>getComputedStyle(grid)</code> dă stilurile finale, după cascadă și media queries. <code>.gridTemplateColumns</code> e în px, de exemplu <code>"268px 268px 268px 268px"</code>, nu <code>repeat(…)</code>. <code>.split(" ")</code> îl taie la spații într-o listă, <code>.filter(Boolean)</code> scoate eventualele bucăți goale, iar <code>.length</code> numără coloanele: 4.</dd>
+    <dt>Rândul 7 · checks = { … }</dt>
+    <dd>Un obiect cu șase verificări:
+      <ul>
+        <li><code>columns</code>: numărul de coloane. Scrierea scurtă <code>{ columns }</code> înseamnă <code>{ columns: columns }</code>.</li>
+        <li><code>headerFlex</code>, <code>cardFlex</code>: header-ul și cardul au <code>display: flex</code>. <code>===</code> e egalitate strictă.</li>
+        <li><code>noOverflow</code>: lățimea conținutului (<code>scrollWidth</code>) nu e mai mare decât lățimea vizibilă (<code>clientWidth</code>), deci nu există scroll orizontal.</li>
+        <li><code>focusVisible</code>: <code>parseFloat("3px")</code> transformă textul în numărul 3, care trebuie să fie cel puțin 3.</li>
+        <li><code>reducedMotion</code>: <code>matchMedia(…).matches</code> verifică un media query din JavaScript. Dacă reduced motion nu e activ, <code>!false</code> dă <code>true</code> și restul nici nu se mai verifică. Dacă e activ, toate duratele de tranziție ale link-ului trebuie să fie 0. Pot fi mai multe, separate prin virgulă, de aceea <code>.split(",")</code> și <code>.every(…)</code>.</li>
+      </ul>
+    </dd>
+    <dt>Rândurile 8–9 · dataset.columns, dataset.viewport</dt>
+    <dd><code>document.documentElement</code> e elementul <code>&lt;html&gt;</code>. <code>dataset.columns = "4"</code> creează atributul <code>data-columns="4"</code>. Atributele sunt mereu text, de aceea <code>String(…)</code>. <code>innerWidth</code> e lățimea ferestrei în px.</dd>
+    <dt>Rândul 10 · dataset.browserSmoke</dt>
+    <dd><code>Object.values(checks)</code> face o listă cu valorile, de exemplu <code>[4, true, true, true, true, true]</code>. <code>.every(Boolean)</code> e <code>true</code> doar dacă toate sunt „adevărate”; numărul 4 contează ca adevărat, 0 ar conta ca fals. <code>condiție ? "pass" : "fail"</code> e un <em>if</em> scurt (operatorul ternar). <code>browserSmoke</code> devine atributul <code>data-browser-smoke</code>: litera mare se transformă în cratimă.</dd>
+    <dt>Rândul 12 · dataset.reducedMotion</dt>
+    <dd>Notează dacă reduced motion era activ, ca testul din Node să verifice că Chrome a simulat corect preferința.</dd>
+  </dl>
+  <div class="note">
+    <p class="note-title">Vezi-l în acțiune</p>
+    <p>Pornește serverul, deschide <code>http://127.0.0.1:3000/?browser-smoke</code>, apoi DevTools → Elements. Primul rând arată rezultatul; la 1280px, în Chrome, l-am văzut exact așa:</p>
+    <pre><code>&lt;html lang="en" data-columns="4" data-viewport="1280" data-browser-smoke="pass" data-reduced-motion="false"&gt;</code></pre>
+    <p>Activează Device toolbar (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd>), pune lățimea 320 și reîncarcă pagina: <code>data-columns</code> devine <code>"1"</code>.</p>
+  </div>
+
   <h2 id="rulare">Rulare și verificare</h2>
-  <p>Toate comenzile se rulează din folderul <code>ro/t4/project-01-responsive-card-grid/student</code>. Ai nevoie de Node.js 20 sau mai nou.</p>
+  <p>Toate comenzile se rulează din folderul <code>student</code>. Ai nevoie de Node.js 20 sau mai nou, de pe <a href="https://nodejs.org">nodejs.org</a>.</p>
   <pre><code>npm install          <span class="cm"># proiectul nu are dependențe, dar e pasul din README</span>
-npm start            <span class="cm"># afișează adresa, ex. Card Grid: http://127.0.0.1:53817</span>
+npm start            <span class="cm"># afișează adresa serverului</span>
 npm test             <span class="cm"># 6 teste care citesc fișierele HTML și CSS</span>
 npm run test:browser <span class="cm"># deschide Chrome fără fereastră și măsoară pagina</span></code></pre>
+  <p>Cu <code>npm test</code>, la final trebuie să vezi <code># pass 6</code> și <code># fail 0</code>.</p>
 
   <div class="note warn">
-    <p class="note-title">Dacă <code>npm start</code> nu afișează nimic și se oprește</p>
-    <p>Se întâmplă pe Windows și în orice folder care are spații sau diacritice în cale. Motivul e explicat la <a href="#bugs">probleme</a>. Pornește serverul așa, tot din <code>student/</code>:</p>
+    <p class="note-title">Pe Windows</p>
+    <p><strong>„npm.ps1 cannot be loaded because running scripts is disabled”</strong>: scrie <code>npm.cmd test</code> în loc de <code>npm test</code>, sau rulează o dată comanda de mai jos și răspunde cu <code>Y</code>:</p>
+    <pre><code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code></pre>
+    <p><strong><code>npm start</code> nu afișează nimic</strong> (pe Windows și în căi cu spații; motivul e la <a href="#bugs">probleme</a>). Pornește serverul așa, tot din <code>student</code>:</p>
     <pre><code>node -e "import('./src/static-server.js').then(m=>m.listen(m.createStaticServer(),3000)).then(console.log)"</code></pre>
+    <p>Trebuie să apară <code>http://127.0.0.1:3000</code>. Lasă terminalul deschis cât folosești serverul și oprește-l cu <kbd>Ctrl</kbd>+<kbd>C</kbd>. Dacă după comandă apare <code>&gt;&gt;</code>, comanda s-a copiat incomplet: apasă <kbd>Ctrl</kbd>+<kbd>C</kbd> și copiaz-o din nou.</p>
   </div>
 
   <p><code>npm run test:browser</code> caută comanda <code>google-chrome</code>. Pe Windows sau macOS trebuie să-i dai calea către Chrome:</p>
@@ -448,103 +1355,29 @@ $env:CHROME_BIN = "C:\Program Files\Google\Chrome\Application\chrome.exe"; npm r
 
 <span class="cm"># macOS</span>
 CHROME_BIN="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" npm run test:browser</code></pre>
-  <p>Dacă pică cu <code>Error: Uncaught</code>, mai rulează o dată. E o problemă de timing în scriptul de test, nu în CSS-ul tău. La mine a trecut în 2 din 3 rulări.</p>
+  <p>Testul ăsta <strong>nu afișează nimic când trece</strong>. Dacă pică cu <code>Error: Uncaught</code>, mai rulează-l o dată; e o problemă de timing în scriptul de test, nu în CSS.</p>
 
   <h3>Verificarea manuală din DevTools</h3>
   <ol>
-    <li>Deschide adresa afișată de <code>npm start</code> în Chrome și apasă <kbd>F12</kbd>.</li>
-    <li>Apasă <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd> (Device toolbar), alege „Responsive” și scrie pe rând lățimile 320, 768 și 1280. Numără coloanele și verifică să nu apară bara de scroll orizontal.</li>
-    <li>Apasă <kbd>Tab</kbd> de câteva ori: fiecare link sau buton trebuie să aibă contur albastru.</li>
-    <li>În DevTools: <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> → scrie „Rendering” → la „Emulate CSS media feature prefers-reduced-motion” alege <code>reduce</code>. Hover-ul pe buton trebuie să se schimbe instant, fără tranziție.</li>
-    <li>În Elements, selectează <code>&lt;ul class="card-grid"&gt;</code>: lângă el apare insigna <code>grid</code>. Dă click pe ea ca să vezi coloanele desenate peste pagină.</li>
-    <li>La final, <code>git status</code> trebuie să arate modificat doar <code>public/styles.css</code>.</li>
+    <li>Deschide adresa serverului în Chrome și apasă <kbd>F12</kbd>. Nu deschide <code>index.html</code> cu dublu-click, pentru că pagina ar apărea fără CSS.</li>
+    <li>Apasă <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd> (Device toolbar), alege „Responsive” și scrie pe rând lățimile 320, 768 și 1280. Numără coloanele și verifică să nu apară scroll orizontal.</li>
+    <li>Apasă <kbd>Tab</kbd> de câteva ori: fiecare link sau buton trebuie să primească un contur albastru.</li>
+    <li><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> → scrie „Rendering” → la „Emulate CSS media feature prefers-reduced-motion” alege <code>reduce</code>. Hover-ul pe buton trebuie să se schimbe instant.</li>
+    <li>În Elements, lângă <code>&lt;ul class="card-grid"&gt;</code> apare insigna <code>grid</code>. Un click pe ea desenează coloanele peste pagină.</li>
+    <li>La final, doar <code>public/styles.css</code> trebuie să fie modificat.</li>
   </ol>
 
-  <!-- ======================================================= -->
-  <h2 id="postman">Postman</h2>
-  <p>Postman trimite cereri HTTP direct la server, fără browser, și îți arată statusul, antetele (headers) și conținutul răspunsului. Pe proiectul ăsta <strong>nu</strong> poate testa cum arată pagina, pentru că nu aplică CSS-ul. Pentru aspect folosești DevTools și <code>npm run test:browser</code>.</p>
-  <p>Cu Postman poți verifica:</p>
-  <ul>
-    <li>că serverul trimite fișierele corecte, cu <code>Content-Type</code> corect;</li>
-    <li>că o adresă greșită primește <code>404</code>;</li>
-    <li>că nu se poate ieși din folderul <code>public/</code> (securitate);</li>
-    <li>că <code>styles.css</code> conține regulile cerute de temă, adică aceleași verificări ca <code>npm test</code>, dar prin HTTP.</li>
-  </ul>
+  <h3>Cu Live Server, în VS Code</h3>
+  <p>Extensia Live Server pornește un server cu un click și reîncarcă pagina când salvezi CSS-ul. Pentru proiectul ăsta trebuie să pornească din <code>public</code>, altfel pagina apare ca listă de fișiere sau fără stiluri. Din terminalul VS Code, în folderul <code>student</code>:</p>
+  <pre><code>code --install-extension ritwickdey.LiveServer
+New-Item -ItemType Directory -Force .vscode; Set-Content .vscode/settings.json '{ "liveServer.settings.root": "/public" }'</code></pre>
+  <p>Apoi <strong>Developer: Reload Window</strong> și <strong>Go Live</strong> jos în dreapta. Folderul <code>.vscode</code> nu se predă cu tema. Pentru Postman folosește serverul proiectului, pe portul 3000, nu Live Server.</p>
 
-  <h3>Pașii</h3>
-  <ol>
-    <li><strong>Pornește serverul pe un port fix.</strong> Implicit, serverul alege un port aleator la fiecare pornire, iar Postman are nevoie de o adresă stabilă.
-      <pre><code><span class="cm"># macOS / Linux</span>
-PORT=3000 npm start
-
-<span class="cm"># Windows PowerShell</span>
-$env:PORT=3000; npm start</code></pre>
-      Dacă nu afișează nimic, folosește comanda <code>node -e …</code> de mai sus, care pornește deja pe 3000.</li>
-    <li><strong>Importă colecția.</strong> În Postman: <em>File → Import</em> (sau <kbd>Ctrl</kbd>+<kbd>O</kbd>) și trage fișierul <a href="t4-p1-card-grid.postman_collection.json" download><code>t4-p1-card-grid.postman_collection.json</code></a> (click pe el ca să-l descarci).</li>
-    <li><strong>Verifică variabila <code>baseUrl</code>.</strong> Dă click pe colecție → tab-ul <em>Variables</em>. Trebuie să fie <code>http://127.0.0.1:3000</code>. Dacă ai alt port, schimbă-l doar aici, nu în fiecare cerere.</li>
-    <li><strong>Trimite o cerere.</strong> Deschide „1. GET /” și apasă <em>Send</em>. Jos vezi <em>Body</em> (cu <em>Preview</em> vezi HTML-ul randat, fără CSS), <em>Headers</em> (caută <code>Content-Type</code>) și <em>Test Results</em> (bife verzi sau roșii).</li>
-    <li><strong>Rulează toată colecția.</strong> Click dreapta pe colecție → <em>Run collection</em> → <em>Run</em>. Cererea 7 e ultima intenționat: ea oprește serverul (vezi <a href="#bugs">bug-ul</a>). După ea, pornește-l din nou cu <code>npm start</code>.</li>
-  </ol>
-  <div class="note">
-    <p>Folosește aplicația desktop Postman. Varianta din browser (web.postman.co) nu poate accesa <code>127.0.0.1</code> fără să instalezi Postman Desktop Agent.</p>
-  </div>
-
-  <h3>Ce conține colecția</h3>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>Cerere</th><th>Ce verifică</th><th>Rezultat</th></tr></thead>
-      <tbody>
-        <tr><td><code>GET /</code></td><td>Status 200, <code>text/html</code>, exact 4 <code>&lt;article&gt;</code>, structura semantică, fără <code>style=</code>, răspuns sub 500 ms. Salvează calea CSS-ului într-o variabilă.</td><td><span class="tag ok">200</span></td></tr>
-        <tr><td><code>GET {{cssPath}}</code></td><td>Status 200, <code>text/css</code>, apoi regulile temei: border-box, 72rem, 1/2/4 coloane la 40rem/64rem, 16/9, focus, reduced motion, fără <code>overflow-x: hidden</code>, acolade echilibrate, variabile definite.</td><td><span class="tag ok">200</span></td></tr>
-        <tr><td><code>GET /browser-smoke.js</code></td><td>Status 200 și <code>text/javascript</code>.</td><td><span class="tag ok">200</span></td></tr>
-        <tr><td><code>GET /nu-exista</code></td><td>O adresă greșită primește 404 cu textul <code>not found</code>.</td><td><span class="tag ok">404</span></td></tr>
-        <tr><td><code>GET /../package.json</code></td><td><em>Path traversal</em>: încercarea de a citi un fișier din afara <code>public/</code> e refuzată.</td><td><span class="tag ok">404</span></td></tr>
-        <tr><td><code>POST /</code></td><td>Arată că serverul ignoră metoda HTTP. Un server complet ar răspunde <code>405 Method Not Allowed</code>.</td><td><span class="tag ok">200</span></td></tr>
-        <tr><td><code>GET /lipsa.css</code></td><td>Ar trebui să dea 404, dar serverul se oprește. Postman afișează „socket hang up”.</td><td><span class="tag bad">crash</span></td></tr>
-      </tbody>
-    </table>
-  </div>
-
-  <h3>Cum se scrie un test în Postman</h3>
-  <p>Fiecare cerere are tab-ul <em>Scripts → Post-response</em>, în versiunile mai vechi <em>Tests</em>. Codul de acolo e JavaScript și rulează după ce vine răspunsul. Exemplu din cererea 1:</p>
-  <pre><code>pm.test("Status 200 OK", () =&gt; pm.response.to.have.status(200));
-
-pm.test("Content-Type este text/html", () =&gt; {
-  pm.expect(pm.response.headers.get("Content-Type")).to.include("text/html");
-});
-
-const html = pm.response.text();
-pm.test("Pagina are exact 4 carduri &lt;article&gt;", () =&gt; {
-  pm.expect((html.match(/&lt;article/g) || []).length).to.eql(4);
-});
-
-<span class="cm">// Extragem calea către CSS din &lt;link&gt; și o salvăm pentru cererea următoare</span>
-const match = html.match(/&lt;link rel="stylesheet" href="([^"]+)"/);
-if (match) pm.collectionVariables.set("cssPath", match[1]);</code></pre>
-  <ul>
-    <li><code>pm.test(nume, funcție)</code> declară un test. Dacă funcția aruncă o eroare, testul apare cu roșu.</li>
-    <li><code>pm.response</code> e răspunsul primit: <code>.to.have.status(200)</code> verifică statusul, <code>.headers.get()</code> citește un antet, <code>.text()</code> dă conținutul ca text, <code>.responseTime</code> timpul în ms.</li>
-    <li><code>pm.expect(x).to.include / .to.eql / .to.match / .to.be.below</code> sunt aserțiuni din biblioteca Chai.</li>
-    <li><code>pm.collectionVariables.set</code> salvează o valoare pe care următoarea cerere o folosește ca <code>{{cssPath}}</code>. Așa înlănțuiești cereri: răspunsul uneia devine parametru pentru alta.</li>
-  </ul>
-
-  <h3>Încearcă și singur</h3>
-  <ul>
-    <li>Fă o cerere nouă (<em>New → HTTP</em>), scrie <code>{{baseUrl}}/styles.css</code> și schimbă metoda în <code>DELETE</code>. Răspunsul e tot 200, pentru că serverul nu se uită la metodă.</li>
-    <li>La cererea 2, strică temporar ceva în <code>styles.css</code>, de exemplu șterge regula cu <code>64rem</code>, salvează și trimite din nou. Testul „4 coloane de la 64rem” devine roșu.</li>
-    <li>Rulează colecția din terminal, fără interfață, cu Newman. Așa am verificat-o și eu:
-      <pre><code>npx newman run t4-p1-card-grid.postman_collection.json</code></pre></li>
-  </ul>
-
-  <!-- ======================================================= -->
-  <h2 id="cod">Codul proiectului</h2>
+  <h2 id="cod">Restul proiectului</h2>
   <pre><code>student/
 ├── package.json            <span class="cm"># scripturile npm</span>
 ├── src/static-server.js    <span class="cm"># serverul HTTP care trimite fișierele din public/</span>
-├── public/
-│   ├── index.html          <span class="cm"># pagina (nu se modifică)</span>
-│   ├── styles.css          <span class="cm"># ← singurul fișier pe care îl scrii</span>
-│   └── browser-smoke.js    <span class="cm"># verificări care rulează în pagină</span>
+├── public/                 <span class="cm"># ce primește browserul (explicat mai sus)</span>
 ├── tests/
 │   ├── helpers.js          <span class="cm"># citește HTML-ul și CSS-ul ca text</span>
 │   ├── baseline.test.js    <span class="cm"># HTML-ul e complet și semantic</span>
@@ -554,47 +1387,6 @@ if (match) pm.collectionVariables.set("cssPath", match[1]);</code></pre>
 │   └── chrome.mjs          <span class="cm"># controlează Chrome prin DevTools Protocol</span>
 ├── README.md
 └── visual-spec.md          <span class="cm"># tabelul 320/768/1280</span></code></pre>
-
-  <h3>public/index.html</h3>
-  <pre><code>&lt;meta name="viewport" content="width=device-width,initial-scale=1"&gt;
-&lt;link rel="stylesheet" href="/styles.css"&gt;
-…
-&lt;header class="site-header"&gt;
-  &lt;h1&gt;Web lab tools&lt;/h1&gt;
-  &lt;form class="filters"&gt;
-    &lt;label for="topic"&gt;Topic&lt;/label&gt;
-    &lt;select id="topic"&gt;…&lt;/select&gt;
-    &lt;button&gt;Apply&lt;/button&gt;
-  &lt;/form&gt;
-&lt;/header&gt;
-&lt;main&gt;
-  &lt;ul class="card-grid"&gt;
-    &lt;li&gt;
-      &lt;article class="card"&gt;
-        &lt;div class="card-media" aria-hidden="true"&gt;&lt;/div&gt;
-        &lt;h2&gt;Request inspector&lt;/h2&gt;
-        &lt;p&gt;Compare methods, headers, status codes, and representations.&lt;/p&gt;
-        &lt;a href="#inspector"&gt;Open tool&lt;/a&gt;
-      &lt;/article&gt;
-    &lt;/li&gt;
-    … încă 3 carduri …
-  &lt;/ul&gt;
-&lt;/main&gt;
-&lt;script type="module"&gt;
-  if (new URLSearchParams(location.search).has("browser-smoke")) {
-    import("/browser-smoke.js");
-  }
-&lt;/script&gt;</code></pre>
-  <ul>
-    <li><strong>meta viewport</strong>: fără el, telefonul ar afișa pagina ca pe un ecran de ~980px și ar micșora-o, iar media queries n-ar mai funcționa. Cu el, lățimea paginii devine lățimea reală a ecranului.</li>
-    <li><strong><code>href="/styles.css"</code></strong>: browserul cere separat fișierul CSS de la server, ca o a doua cerere HTTP. Asta e cererea 2 din Postman.</li>
-    <li><strong>Structura semantică</strong>: <code>header</code>, <code>main</code>, <code>form</code>, <code>ul/li</code>, <code>article</code>. Un cititor de ecran anunță „listă, 4 elemente”, iar fiecare <code>article</code> e un conținut independent. <code>baseline.test.js</code> verifică exact asta.</li>
-    <li><strong><code>label for="topic"</code></strong> e legat de <code>select id="topic"</code>. Un click pe „Topic” mută focusul în listă, iar cititorul de ecran citește eticheta.</li>
-    <li><strong><code>&lt;button&gt;</code> fără <code>type</code></strong> într-un formular e implicit <code>type="submit"</code>. Un click reîncarcă pagina cu <code>?</code> în adresă. Filtrul e doar decor pentru exercițiu.</li>
-    <li><strong><code>aria-hidden="true"</code></strong> pe placeholder: e decorativ, deci cititoarele de ecran îl sar.</li>
-    <li>Cardul 2 are titlul lung intenționat („…with an intentionally longer name”), ca să verifici că se rupe pe rânduri și că link-urile rămân aliniate.</li>
-    <li><strong>Scriptul de la final</strong> încarcă <code>browser-smoke.js</code> doar dacă adresa conține <code>?browser-smoke</code>. Când deschizi pagina normal, nu face nimic. <code>import()</code> e un import dinamic, care încarcă un modul JS doar la nevoie.</li>
-  </ul>
 
   <h3>package.json</h3>
   <pre><code>{
@@ -610,9 +1402,10 @@ if (match) pm.collectionVariables.set("cssPath", match[1]);</code></pre>
   "engines": { "node": "&gt;=20" }
 }</code></pre>
   <ul>
-    <li><code>"type": "module"</code>: fișierele <code>.js</code> folosesc <code>import</code>/<code>export</code> (ES modules) în loc de <code>require</code>.</li>
-    <li><code>node --test</code> e test runner-ul inclus în Node, deci nu ai nevoie de Jest sau Mocha. <code>tests/*.test.js</code> rulează cele 3 fișiere de test. Le poți rula și separat, cu <code>npm run test:objective</code> etc.</li>
-    <li>Nu există <code>dependencies</code>: totul folosește doar module incluse în Node (<code>node:http</code>, <code>node:fs</code>, <code>node:test</code>…).</li>
+    <li><code>"type": "module"</code>: fișierele <code>.js</code> folosesc <code>import</code>/<code>export</code> în loc de <code>require</code>.</li>
+    <li><code>scripts</code>: <code>npm start</code> rulează comanda de la <code>"start"</code>, iar <code>npm run test:objective</code> pe cea de la <code>"test:objective"</code>. <code>start</code> și <code>test</code> merg și fără <code>run</code>.</li>
+    <li><code>node --test</code> e test runner-ul inclus în Node, deci nu e nevoie de Jest sau Mocha.</li>
+    <li>Nu există <code>dependencies</code>: totul folosește module incluse în Node (<code>node:http</code>, <code>node:fs</code>, <code>node:test</code>).</li>
   </ul>
 
   <h3>src/static-server.js</h3>
@@ -654,23 +1447,22 @@ if (process.argv[1] === new URL(import.meta.url).pathname) {
   console.log(`Card Grid: ${await listen(s, Number(process.env.PORT ?? 0))}`);
 }</code></pre>
   <ul>
-    <li><code>import.meta.url</code> e adresa fișierului curent (<code>file:///…/src/static-server.js</code>). <code>new URL('../public/', …)</code> calculează de aici calea către <code>public/</code>, indiferent din ce folder pornești comanda.</li>
+    <li><code>import.meta.url</code> e adresa fișierului curent. <code>new URL('../public/', …)</code> calculează de acolo calea către <code>public/</code>, indiferent din ce folder pornești comanda.</li>
     <li><code>createServer(async (req, res) =&gt; …)</code> creează serverul. Funcția rulează la <strong>fiecare</strong> cerere: <code>req</code> e cererea primită, <code>res</code> e răspunsul pe care îl construiești.</li>
-    <li><code>new URL(req.url, 'http://x').pathname</code>: <code>req.url</code> e doar partea de după domeniu, de exemplu <code>/?browser-smoke</code>. Clasa <code>URL</code> are nevoie de o bază (<code>http://x</code> e inventată) ca s-o poată citi. <code>.pathname</code> scoate query-ul, deci <code>/?browser-smoke</code> devine <code>/</code>. Bonus: parserul rezolvă și segmentele <code>..</code>, deci <code>/../package.json</code> devine <code>/package.json</code>.</li>
-    <li><code>/</code> devine <code>index.html</code>. Altfel, <code>normalize</code> curăță calea, iar <code>replace(/^[/\\]+/, '')</code> scoate slash-urile de la început, ca să rămână o cale relativă (<code>styles.css</code>).</li>
-    <li><code>new URL(relative, root)</code> lipește calea de folderul <code>public/</code>. Verificarea <code>startsWith(root.href)</code> e protecția la <em>path traversal</em>: dacă fișierul rezultat nu e în <code>public/</code>, se aruncă o eroare și ajungi în <code>catch</code> cu 404.</li>
-    <li><code>writeHead(200, { 'content-type': … })</code> trimite statusul și tipul. Browserul are nevoie de <code>text/css</code>, altfel ignoră foaia de stil. <code>res.end(await readFile(file))</code> citește fișierul și îl trimite ca răspuns.</li>
-    <li><code>catch</code> prinde orice eroare (fișier inexistent, cale interzisă) și răspunde <code>404 not found</code>. Problema e la ordinea pașilor; vezi <a href="#bugs">bug-ul</a>.</li>
-    <li><code>listen(s, p = 0)</code> pornește serverul doar pe <code>127.0.0.1</code>, deci e accesibil numai de pe calculatorul tău. Portul <code>0</code> înseamnă „alege sistemul un port liber”, de aceea adresa diferă la fiecare pornire. Funcția întoarce o <code>Promise</code> care se rezolvă când serverul ascultă, sau e respinsă la eroare, de exemplu port ocupat.</li>
-    <li><code>export</code>: testele importă <code>createStaticServer</code> și <code>listen</code> ca să pornească un server propriu.</li>
-    <li>Ultimul <code>if</code> întreabă: „sunt rulat direct cu <code>node src/static-server.js</code>, sau doar importat de teste?”. Doar în primul caz pornește serverul. <code>process.env.PORT ?? 0</code> ia portul din variabila de mediu <code>PORT</code>, dacă există.</li>
+    <li><code>new URL(req.url, 'http://x').pathname</code>: <code>req.url</code> e doar partea de după domeniu, de exemplu <code>/?browser-smoke</code>. Clasa <code>URL</code> are nevoie de o bază ca s-o citească; <code>http://x</code> e una inventată. <code>.pathname</code> scoate query-ul. Parserul rezolvă și <code>..</code>, deci <code>/../package.json</code> devine <code>/package.json</code>.</li>
+    <li><code>/</code> devine <code>index.html</code>. Altfel, <code>normalize</code> curăță calea, iar <code>replace(/^[/\\]+/, '')</code> scoate slash-urile de la început, ca să rămână o cale relativă.</li>
+    <li><code>new URL(relative, root)</code> lipește calea de folderul <code>public/</code>. Verificarea <code>startsWith(root.href)</code> e protecția la <em>path traversal</em>: dacă fișierul nu e în <code>public/</code>, se aruncă o eroare și răspunsul e 404.</li>
+    <li><code>writeHead(200, …)</code> trimite statusul și tipul, iar <code>res.end(await readFile(file))</code> citește fișierul și îl trimite.</li>
+    <li><code>catch</code> prinde orice eroare și răspunde <code>404 not found</code>. Problema e la ordinea pașilor; vezi <a href="#bugs">bug-ul</a>.</li>
+    <li><code>listen(s, p = 0)</code> pornește serverul doar pe <code>127.0.0.1</code>, deci e accesibil numai de pe calculatorul tău. Portul <code>0</code> înseamnă „alege sistemul un port liber”, de aceea adresa diferă la fiecare pornire.</li>
+    <li>Ultimul <code>if</code> verifică dacă fișierul e rulat direct cu <code>node src/static-server.js</code>, nu importat de teste. <code>process.env.PORT ?? 0</code> ia portul din variabila de mediu <code>PORT</code>, dacă există.</li>
   </ul>
 
   <h3>tests/helpers.js</h3>
   <pre><code>import { readFile } from 'node:fs/promises';
 export const css  = await readFile(new URL('../public/styles.css', import.meta.url), 'utf8');
 export const html = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');</code></pre>
-  <p>Citește cele două fișiere ca text simplu și le exportă. <code>await</code> la nivelul de sus al modulului e permis în ES modules. Primele trei fișiere de test lucrează doar pe acest text: caută bucăți de cod cu expresii regulate, fără să deschidă un browser.</p>
+  <p>Citește cele două fișiere ca text simplu și le exportă. Primele trei fișiere de test lucrează doar pe acest text: caută bucăți de cod cu expresii regulate, fără să deschidă un browser.</p>
 
   <h3>tests/baseline.test.js</h3>
   <pre><code>test('fixed markup is semantic and complete', () =&gt; {
@@ -678,15 +1470,15 @@ export const html = await readFile(new URL('../public/index.html', import.meta.u
     assert.match(html, pattern);
   assert.equal((html.match(/&lt;article/g) ?? []).length, 4);
 });</code></pre>
-  <p>Verifică doar că HTML-ul primit e întreg: are toate tag-urile semantice și exact 4 carduri. Trece de la început. Dacă pică, înseamnă că ai stricat HTML-ul.</p>
+  <p>Verifică doar că HTML-ul primit e întreg: are toate tag-urile semantice și exact 4 carduri. Trece de la început; dacă pică, ai stricat HTML-ul. <code>/&lt;header/</code> e o <em>expresie regulată</em>, un tipar de căutare în text.</p>
 
   <h3>tests/objective.test.js</h3>
   <pre><code>const compact = css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, "");</code></pre>
-  <p>Primul <code>replace</code> șterge comentariile <code>/* … */</code>, al doilea toate spațiile și rândurile noi. Așa <code>display: grid</code> și <code>display:grid</code> arată la fel, iar formatarea ta nu contează. Apoi urmează trei teste:</p>
+  <p>Primul <code>replace</code> șterge comentariile <code>/* … */</code>, al doilea toate spațiile și rândurile noi. Așa <code>display: grid</code> și <code>display:grid</code> arată la fel, iar formatarea ta nu contează. Urmează trei teste:</p>
   <ul>
-    <li><strong>tokens și primitive:</strong> trebuie să existe <code>--canvas</code>, <code>--space</code>, <code>--radius</code>, <code>box-sizing:border-box</code>, <code>display:flex</code>, <code>display:grid</code>, <code>aspect-ratio:16/9</code> și <code>max-width:72rem</code> (sau <code>width:min(…,72rem)</code>).</li>
-    <li><strong>breakpoint-uri:</strong> <code>grid-template-columns:minmax(0,1fr)</code>, apoi după <code>@media(min-width:40rem)</code> varianta cu <code>repeat(2,…)</code> și după <code>64rem</code> cea cu <code>repeat(4,…)</code>. În regex, <code>[\s\S]*</code> înseamnă „orice caractere între ele”. Testul cere exact forma <code>minmax(0,1fr)</code>, deci <code>1fr</code> simplu ar pica.</li>
-    <li><strong>accesibilitate:</strong> să existe <code>:focus-visible</code>, <code>prefers-reduced-motion:reduce</code> și <code>transition:none</code>.</li>
+    <li><strong>tokens și primitive:</strong> există <code>--canvas</code>, <code>--space</code>, <code>--radius</code>, <code>box-sizing:border-box</code>, <code>display:flex</code>, <code>display:grid</code>, <code>aspect-ratio:16/9</code> și <code>max-width:72rem</code>.</li>
+    <li><strong>breakpoint-uri:</strong> <code>grid-template-columns:minmax(0,1fr)</code>, apoi după <code>@media(min-width:40rem)</code> varianta cu <code>repeat(2,…)</code> și după <code>64rem</code> cea cu <code>repeat(4,…)</code>. Testul cere exact forma <code>minmax(0,1fr)</code>, deci <code>1fr</code> simplu ar pica.</li>
+    <li><strong>accesibilitate:</strong> există <code>:focus-visible</code>, <code>prefers-reduced-motion:reduce</code> și <code>transition:none</code>.</li>
   </ul>
   <p>Acestea erau cele 3 teste care picau înainte de soluție.</p>
 
@@ -696,37 +1488,7 @@ assert.doesNotMatch(css, /\.card\s*\{[^}]*width\s*:\s*\d+px/); <span class="cm">
 assert.doesNotMatch(html, /style=/);                           <span class="cm">// fără stiluri inline</span>
 <span class="cm">// numărul de { e egal cu numărul de }</span>
 <span class="cm">// orice var(--x) folosit e definit undeva ca --x:</span></code></pre>
-  <p>Prinde „scurtăturile” interzise. Cu <code>overflow-x: hidden</code> ai ascunde un card prea lat în loc să-l repari, iar o lățime fixă în px pe <code>.card</code> nu se adaptează la ecran. Ultimele două verificări prind greșelile de sintaxă: o acoladă uitată sau o variabilă scrisă greșit.</p>
-
-  <h3>public/browser-smoke.js</h3>
-  <pre><code>const grid = document.querySelector(".card-grid");
-const header = document.querySelector(".site-header");
-const card = document.querySelector(".card");
-const link = card.querySelector("a");
-link.focus();
-const columns = getComputedStyle(grid).gridTemplateColumns.split(" ").filter(Boolean).length;
-const checks = {
-  columns,
-  headerFlex: getComputedStyle(header).display === "flex",
-  cardFlex: getComputedStyle(card).display === "flex",
-  noOverflow: document.documentElement.scrollWidth &lt;= document.documentElement.clientWidth,
-  focusVisible: parseFloat(getComputedStyle(link).outlineWidth) &gt;= 3,
-  reducedMotion: !matchMedia("(prefers-reduced-motion: reduce)").matches
-    || getComputedStyle(link).transitionDuration.split(",").every((v) =&gt; parseFloat(v) === 0)
-};
-document.documentElement.dataset.columns = String(columns);
-document.documentElement.dataset.viewport = String(innerWidth);
-document.documentElement.dataset.browserSmoke = Object.values(checks).every(Boolean) ? "pass" : "fail";
-document.documentElement.dataset.reducedMotion = String(matchMedia("(prefers-reduced-motion: reduce)").matches);</code></pre>
-  <p>Rulează <em>în pagină</em>, după ce CSS-ul a fost aplicat, deci verifică ce calculează browserul, nu ce scrie în fișier:</p>
-  <ul>
-    <li><code>link.focus()</code> pune focusul pe primul „Open tool”, ca să poată măsura conturul.</li>
-    <li><code>getComputedStyle(grid).gridTemplateColumns</code> dă coloanele calculate, de exemplu <code>"268px 268px 268px 268px"</code>. Împărțit după spații, iese 4 coloane.</li>
-    <li><code>scrollWidth &lt;= clientWidth</code>: conținutul nu e mai lat decât fereastra, deci nu există scroll orizontal.</li>
-    <li><code>outlineWidth &gt;= 3</code>: conturul de focus are minim 3px.</li>
-    <li>Dacă reduced motion e activ, toate duratele de tranziție ale link-ului trebuie să fie 0.</li>
-    <li>Rezultatele se scriu ca atribute <code>data-*</code> pe <code>&lt;html&gt;</code> (<code>dataset.columns</code> devine <code>data-columns</code>), de unde le citește testul din Node.</li>
-  </ul>
+  <p>Prinde scurtăturile interzise. Cu <code>overflow-x: hidden</code> ai ascunde un card prea lat în loc să-l repari, iar o lățime fixă în px pe <code>.card</code> nu se adaptează la ecran. Ultimele două verificări prind greșeli de sintaxă: o acoladă uitată sau o variabilă scrisă greșit.</p>
 
   <h3>tests/browser-smoke.mjs</h3>
   <pre><code>const server = createStaticServer();
@@ -748,77 +1510,225 @@ try {
   server.closeAllConnections();
   await new Promise((resolve) =&gt; server.close(resolve));
 }</code></pre>
-  <p>Pornește un server propriu, apoi pentru fiecare din cele 4 situații (lățime, câte coloane așteaptă, reduced motion da/nu) deschide Chrome, încarcă pagina cu <code>?browser-smoke</code> și citește atributele <code>data-*</code>. <code>try/finally</code> garantează că Chrome și serverul se închid chiar dacă un test pică.</p>
+  <p>Pornește un server propriu, apoi pentru fiecare din cele 4 situații (lățime, coloane așteptate, reduced motion da sau nu) deschide Chrome, încarcă pagina cu <code>?browser-smoke</code> și citește atributele <code>data-*</code> scrise de <code>browser-smoke.js</code>. <code>try/finally</code> garantează că Chrome și serverul se închid chiar dacă un test pică.</p>
 
   <h3>tests/chrome.mjs</h3>
-  <p>Controlează Chrome prin <strong>Chrome DevTools Protocol (CDP)</strong>, același protocol folosit de DevTools, Puppeteer și Playwright. Pe scurt:</p>
+  <p>Controlează Chrome prin <strong>Chrome DevTools Protocol (CDP)</strong>, același protocol folosit de DevTools, Puppeteer și Playwright:</p>
   <ul>
-    <li><code>spawn(CHROME_BIN ?? "google-chrome", ["--headless=new", "--remote-debugging-pipe", …])</code> pornește Chrome fără fereastră. Cu <code>--remote-debugging-pipe</code>, comunicarea nu trece prin rețea, ci prin două „țevi”: descriptorul 3 pentru comenzi trimise și descriptorul 4 pentru răspunsuri primite. Fiecare mesaj e JSON terminat cu caracterul <code>\0</code>.</li>
-    <li><code>call(method, params)</code> trimite o comandă cu un <code>id</code> unic și pune o <code>Promise</code> într-un <code>Map</code> (<code>pending</code>). Când vine răspunsul cu același <code>id</code>, promisiunea se rezolvă. După 10 secunde fără răspuns, e respinsă cu „Chrome timeout”.</li>
+    <li><code>spawn(CHROME_BIN ?? "google-chrome", ["--headless=new", "--remote-debugging-pipe", …])</code> pornește Chrome fără fereastră. Comunicarea trece prin două „țevi”: descriptorul 3 pentru comenzi și descriptorul 4 pentru răspunsuri. Fiecare mesaj e JSON terminat cu caracterul <code>\0</code>.</li>
+    <li><code>call(method, params)</code> trimite o comandă cu un <code>id</code> unic și ține un Promise într-un <code>Map</code>. Când vine răspunsul cu același <code>id</code>, Promise-ul se rezolvă. După 10 secunde fără răspuns, e respins.</li>
     <li><code>Target.createTarget</code> + <code>attachToTarget</code> deschid un tab nou și se conectează la el.</li>
-    <li><code>Emulation.setDeviceMetricsOverride</code> setează lățimea paginii (320, 768, 1280). Comentariul din cod explică de ce: Chrome nu face ferestre mai înguste de ~500px, așa că emulează lățimea, la fel ca Device toolbar din DevTools.</li>
+    <li><code>Emulation.setDeviceMetricsOverride</code> setează lățimea paginii, la fel ca Device toolbar. Chrome nu face ferestre mai înguste de ~500px, de aceea lățimea e emulată.</li>
     <li><code>Emulation.setEmulatedMedia</code> simulează <code>prefers-reduced-motion</code>, la fel ca panoul Rendering.</li>
-    <li><code>evaluate(expresie)</code> rulează JavaScript în pagină (<code>Runtime.evaluate</code>) și întoarce rezultatul.</li>
-    <li><code>navigate(url)</code> încarcă pagina, apoi întreabă la fiecare 20ms, timp de maxim 5 secunde, dacă a apărut <code>data-browser-smoke</code>.</li>
-    <li><code>close()</code> trimite <code>SIGTERM</code> lui Chrome, apoi <code>SIGKILL</code> dacă nu se oprește în 3 secunde, și șterge profilul temporar.</li>
+    <li><code>evaluate(expresie)</code> rulează JavaScript în pagină și întoarce rezultatul.</li>
+    <li><code>navigate(url)</code> încarcă pagina, apoi verifică la fiecare 20ms, timp de maxim 5 secunde, dacă a apărut <code>data-browser-smoke</code>.</li>
+    <li><code>close()</code> oprește Chrome (<code>SIGTERM</code>, apoi <code>SIGKILL</code> după 3 secunde) și șterge profilul temporar.</li>
   </ul>
 
-  <!-- ======================================================= -->
   <h2 id="bugs">Probleme în codul primit</h2>
-  <p>Am găsit trei probleme în fișierele date de profesor. Niciuna nu ține de soluția ta și <strong>nu le repara în temă</strong>, pentru că ai voie să modifici doar <code>styles.css</code>. E bine însă să știi de ele, poate le menționezi și la laborator.</p>
+  <p>Am găsit trei probleme în fișierele primite. Niciuna nu ține de soluție și <strong>nu le repara în temă</strong>, pentru că ai voie să modifici doar <code>styles.css</code>.</p>
 
   <h3>1. Un fișier .css / .js / .html lipsă oprește serverul</h3>
-  <p>Încearcă <code>http://127.0.0.1:3000/lipsa.css</code>. Serverul se oprește cu:</p>
+  <p>Cererea <code>http://127.0.0.1:3000/lipsa.css</code> oprește serverul cu:</p>
   <pre><code>Error [ERR_HTTP_HEADERS_SENT]: Cannot write headers after they are sent to the client</code></pre>
-  <p>Cauza e ordinea pașilor:</p>
   <ol>
-    <li><code>res.writeHead(200, { 'content-type': 'text/css' })</code> fixează deja antetul cu 200;</li>
-    <li>abia apoi <code>readFile</code> descoperă că fișierul nu există și aruncă eroare;</li>
-    <li>în <code>catch</code>, <code>res.writeHead(404)</code> încearcă să scrie <em>al doilea</em> antet, ceea ce Node interzice. Eroarea nouă apare în afara oricărui <code>try</code>, într-o funcție <code>async</code>, deci e o „unhandled rejection”, iar Node oprește procesul.</li>
+    <li><code>res.writeHead(200, { 'content-type': 'text/css' })</code> fixează antetul cu 200;</li>
+    <li>abia apoi <code>readFile</code> descoperă că fișierul nu există și aruncă o eroare;</li>
+    <li>în <code>catch</code>, <code>res.writeHead(404)</code> încearcă să scrie <em>al doilea</em> antet, ceea ce Node interzice. Eroarea nouă nu e prinsă de nimeni, iar Node oprește procesul.</li>
   </ol>
-  <p>De ce <code>/nu-exista</code> și <code>/favicon.ico</code> merg totuși: nu au extensie cunoscută, deci <code>content-type</code> e <code>undefined</code>. Primul <code>writeHead</code> aruncă eroare <em>înainte</em> să fixeze antetul, iar al doilea, cu 404, reușește.</p>
-  <p>Repararea corectă e să citești fișierul înainte să trimiți antetul:</p>
+  <p><code>/nu-exista</code> și <code>/favicon.ico</code> merg totuși, pentru că nu au o extensie cunoscută. <code>content-type</code> e <code>undefined</code>, deci primul <code>writeHead</code> aruncă eroare <em>înainte</em> să fixeze antetul, iar al doilea reușește. Repararea corectă e să citești fișierul înainte să trimiți antetul:</p>
   <pre><code>const body = await readFile(file);           <span class="cm">// dacă lipsește, sare direct în catch</span>
 res.writeHead(200, { 'content-type': types[extname(relative)] ?? 'application/octet-stream' });
 res.end(body);</code></pre>
 
-  <h3>2. <code>npm start</code> nu face nimic pe Windows sau în căi cu spații</h3>
-  <p>Condiția <code>process.argv[1] === new URL(import.meta.url).pathname</code> compară două forme ale aceleiași căi, care nu sunt egale în toate cazurile:</p>
+  <h3>2. npm start nu face nimic pe Windows sau în căi cu spații</h3>
+  <p>Condiția <code>process.argv[1] === new URL(import.meta.url).pathname</code> compară două scrieri ale aceleiași căi, care nu sunt mereu egale:</p>
   <ul>
     <li>pe Windows: <code>C:\Users\…\static-server.js</code> față de <code>/C:/Users/…/static-server.js</code>;</li>
     <li>cu spații: <code>…/Tema 4/…</code> față de <code>…/Tema%204/…</code>, pentru că URL-ul codifică spațiul ca <code>%20</code>.</li>
   </ul>
-  <p>Condiția iese falsă, serverul nu pornește și nu apare nicio eroare. Am verificat într-un folder cu spațiu. Soluția fără să modifici fișierul e comanda <code>node -e …</code> din <a href="#rulare">secțiunea de rulare</a>. Varianta robustă ar fi <code>fileURLToPath(import.meta.url) === process.argv[1]</code>.</p>
+  <p>Condiția e falsă, serverul nu pornește și nu apare nicio eroare. Soluția fără să modifici fișierul e comanda <code>node -e …</code> din <a href="#rulare">Rulare</a>. Varianta corectă în cod ar fi <code>fileURLToPath(import.meta.url) === process.argv[1]</code>. Aceeași condiție apare în serverele temelor 2–7.</p>
 
-  <h3>3. <code>npm run test:browser</code> pică uneori cu „Error: Uncaught”</h3>
-  <p>În <code>navigate()</code>, prima întrebare <code>evaluate(…)</code> se trimite imediat după <code>Page.navigate</code>. Dacă ajunge chiar când Chrome înlocuiește pagina goală (<code>about:blank</code>) cu pagina ta, evaluarea aruncă o excepție. Bucla nu o prinde, așa că testul pică deși pagina e corectă. Soluția e să rulezi testul din nou. Când trece, trece pentru toate cele 4 situații.</p>
+  <h3>3. npm run test:browser pică uneori cu „Error: Uncaught”</h3>
+  <p>În <code>navigate()</code>, prima verificare se trimite imediat după <code>Page.navigate</code>. Dacă ajunge exact când Chrome înlocuiește pagina goală cu pagina ta, evaluarea aruncă o excepție pe care bucla n-o prinde. Testul pică deși pagina e corectă, așa că trebuie doar rulat din nou.</p>
 
-  <!-- ======================================================= -->
   <h2 id="bonus">Exercițiul bonus: etichetă lungă fără spații</h2>
   <p>Cerința din README: pune o etichetă foarte lungă, fără spații, la 320px, explică de ce iese din card și repar-o fără să ascunzi textul.</p>
-
   <h3>Cum îl faci</h3>
   <ol>
-    <li>Pornește pagina, DevTools → Device toolbar la 320px.</li>
-    <li>În Elements, dă dublu-click pe textul „Request inspector” și scrie ceva de genul <code>Supercalifragilisticexpialidocious-request-inspector-tool</code>.</li>
-    <li>Cu soluția mea, textul se rupe pe 3 rânduri și nu apare scroll orizontal (vezi captura de la 320px de mai sus). Am măsurat: titlul se termină la 287px, cardul la 304px.</li>
-    <li>Ca să vezi problema, debifează în panoul Styles regula <code>overflow-wrap: anywhere</code>. Cuvântul iese din card și apare scroll orizontal.</li>
-    <li>Reîncarcă pagina (<kbd>F5</kbd>) ca să revii la conținutul original. Modificările din DevTools nu se salvează în fișier.</li>
+    <li>Pornește pagina, apoi DevTools → Device toolbar la 320px.</li>
+    <li>În Elements, dublu-click pe textul „Request inspector” și scrie ceva de genul <code>Supercalifragilisticexpialidocious-request-inspector-tool</code>.</li>
+    <li>Cu soluția de mai sus, textul se rupe pe 3 rânduri și nu apare scroll orizontal. Am măsurat: titlul se termină la 287px, cardul la 304px.</li>
+    <li>Ca să vezi problema, debifează în Styles regula <code>overflow-wrap: anywhere</code>. Pagina se lățește la 335px, deci apare scroll orizontal.</li>
+    <li>Reîncarcă pagina (<kbd>F5</kbd>). Modificările din DevTools nu se salvează în fișier.</li>
   </ol>
-
   <h3>De ce iese din card</h3>
   <ul>
     <li>Browserul rupe rândurile doar în locuri permise: la spații și după cratime. Un cuvânt de 34 de litere fără spații are o lățime minimă (<em>min-content</em>) mai mare decât cei 254px disponibili în card.</li>
-    <li>Trei mecanisme încearcă apoi să-i facă loc, și fiecare trebuie oprit:
+    <li>Trei mecanisme încearcă să-i facă loc, și fiecare trebuie oprit:
       <ol>
-        <li>coloana de grid <code>1fr</code> = <code>minmax(auto, 1fr)</code> crește ca să încapă cuvântul. Asta o oprește <code>minmax(0, 1fr)</code>;</li>
-        <li>cardul, element flex în <code>&lt;li&gt;</code>, are implicit <code>min-width: auto</code> și se lățește. Asta o oprește <code>min-width: 0</code>;</li>
+        <li>coloana <code>1fr</code> = <code>minmax(auto, 1fr)</code> crește ca să încapă cuvântul. O oprește <code>minmax(0, 1fr)</code>;</li>
+        <li>cardul, element flex în <code>&lt;li&gt;</code>, are implicit <code>min-width: auto</code> și se lățește. Îl oprește <code>min-width: 0</code>;</li>
         <li>chiar și cu coloana și cardul fixate, cuvântul tot iese în afară. <code>overflow-wrap: anywhere</code> îi permite să se rupă oriunde.</li>
       </ol>
     </li>
-    <li><strong>Ce nu e permis:</strong> <code>overflow: hidden</code> sau <code>overflow-x: hidden</code>. Ar ascunde textul (eticheta s-ar vedea tăiată), iar testul de regresie pică.</li>
-    <li>De ce <code>anywhere</code> și nu <code>break-word</code>: ambele rup cuvântul, dar doar <code>anywhere</code> micșorează și lățimea minimă a elementului. Contează în flex și grid, unde lățimea minimă decide cât de mult se poate strânge un element.</li>
+    <li><strong>Nu e permis</strong> <code>overflow: hidden</code> sau <code>overflow-x: hidden</code>: ar tăia textul, iar testul de regresie ar pica.</li>
+    <li><code>anywhere</code> și nu <code>break-word</code>: ambele rup cuvântul, dar doar <code>anywhere</code> micșorează și lățimea minimă a elementului. Contează în flex și grid, unde lățimea minimă decide cât se poate strânge un element.</li>
   </ul>
+
+  <!-- ===================================================== PARTEA 3 -->
+  <div class="part" id="partea-3">
+    <p class="part-num">Partea 3</p>
+    <p class="part-name">Postman</p>
+    <p>Postman trimite cereri HTTP direct la un server, fără browser, și îți arată statusul, antetele și corpul răspunsului. E unealta principală pentru temele 5–7, care sunt API-uri.</p>
+  </div>
+
+  <h2 id="postman">Postman pe tema 4</h2>
+  <p>Pe proiectul ăsta Postman <strong>nu</strong> poate testa cum arată pagina, pentru că nu aplică CSS-ul. Pentru aspect folosești DevTools și <code>npm run test:browser</code>. Cu Postman verifici că serverul trimite fișierele corecte cu <code>Content-Type</code> corect, că o adresă greșită primește 404, că nu se poate ieși din <code>public/</code> și că <code>styles.css</code> conține regulile cerute de temă.</p>
+  <h3>Pașii</h3>
+  <ol>
+    <li><strong>Pornește serverul pe portul 3000</strong>, cu comanda <code>node -e …</code> din <a href="#rulare">Rulare</a>, și lasă terminalul deschis. Verifică în browser că <code>http://127.0.0.1:3000</code> arată pagina.</li>
+    <li><strong>Importă colecția.</strong> În Postman: <em>Import</em> (sus în stânga) și trage fișierul <a href="t4-p1-card-grid.postman_collection.json" download><code>t4-p1-card-grid.postman_collection.json</code></a> (click pe el ca să-l descarci).</li>
+    <li><strong>Verifică variabila <code>baseUrl</code>:</strong> click pe colecție → tab-ul <em>Variables</em>. Trebuie să fie <code>http://127.0.0.1:3000</code>.</li>
+    <li><strong>Trimite o cerere:</strong> deschide „1. GET /” și apasă <em>Send</em>. Jos vezi <em>Body</em>, <em>Headers</em> și <em>Test Results</em>.</li>
+    <li><strong>Rulează toată colecția:</strong> treci cu mouse-ul peste colecție → <em>⋯</em> → <em>Run collection</em> → <em>Run</em>. Debifează întâi cererea 7, pentru că ea oprește serverul (vezi <a href="#bugs">bug-ul</a>).</li>
+  </ol>
+  <div class="note">
+    <p>Folosește aplicația desktop Postman. Varianta din browser nu poate accesa <code>127.0.0.1</code> fără Postman Desktop Agent. Dacă apare mesajul „Workspace disconnected”, ignoră-l; ține de o funcție care leagă workspace-ul de un folder de pe disc.</p>
+  </div>
+
+  <h3>Ce conține colecția</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Cerere</th><th>Ce verifică</th><th>Rezultat</th></tr></thead>
+      <tbody>
+        <tr><td><code>GET /</code></td><td>Status 200, <code>text/html</code>, exact 4 <code>&lt;article&gt;</code>, structura semantică, fără <code>style=</code>, răspuns sub 500 ms. Salvează calea CSS-ului într-o variabilă.</td><td><span class="tag ok">200</span></td></tr>
+        <tr><td><code>GET {{cssPath}}</code></td><td>Status 200, <code>text/css</code> și regulile temei: border-box, 72rem, 1/2/4 coloane, 16/9, focus, reduced motion, fără <code>overflow-x: hidden</code>, acolade echilibrate, variabile definite.</td><td><span class="tag ok">200</span></td></tr>
+        <tr><td><code>GET /browser-smoke.js</code></td><td>Status 200 și <code>text/javascript</code>.</td><td><span class="tag ok">200</span></td></tr>
+        <tr><td><code>GET /nu-exista</code></td><td>O adresă greșită primește 404 cu textul <code>not found</code>.</td><td><span class="tag ok">404</span></td></tr>
+        <tr><td><code>GET /../package.json</code></td><td><em>Path traversal</em>: nu se poate citi un fișier din afara <code>public/</code>.</td><td><span class="tag ok">404</span></td></tr>
+        <tr><td><code>POST /</code></td><td>Serverul ignoră metoda HTTP. Un server complet ar răspunde <code>405</code>.</td><td><span class="tag ok">200</span></td></tr>
+        <tr><td><code>GET /lipsa.css</code></td><td>Ar trebui să dea 404, dar serverul se oprește; Postman arată „socket hang up”.</td><td><span class="tag bad">crash</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Încearcă să strici temporar ceva în <code>styles.css</code>, de exemplu șterge blocul cu <code>64rem</code>, salvează și rulează din nou cererea 2. Testul „4 coloane de la 64rem” devine <strong>FAIL</strong>. Pune blocul la loc cu <kbd>Ctrl</kbd>+<kbd>Z</kbd>.</p>
+
+  <h2 id="metode">GET, POST, PUT, DELETE pas cu pas</h2>
+  <p>Orice cerere se face la fel:</p>
+  <ol>
+    <li><strong>New → HTTP</strong>, sau <kbd>Ctrl</kbd>+<kbd>N</kbd> → HTTP.</li>
+    <li>În stânga adresei alegi <strong>metoda</strong>: GET, POST, PUT, PATCH, DELETE.</li>
+    <li>Scrii <strong>adresa (URL-ul)</strong>.</li>
+    <li>Doar la POST, PUT și PATCH: tab-ul <strong>Body</strong> → <strong>raw</strong> → în dreapta alegi <strong>JSON</strong> → scrii datele. Postman adaugă singur antetul <code>Content-Type: application/json</code>.</li>
+    <li>Apeși <strong>Send</strong>. Jos vezi statusul și răspunsul.</li>
+  </ol>
+  <p>Serverul din tema 4 răspunde la fel la orice metodă: un POST cu JSON primește tot <code>200 OK</code> și pagina HTML, pentru că serverul ignoră datele. Pentru exercițiu folosește <strong>JSONPlaceholder</strong>, o API falsă și gratuită de pe internet, făcută special pentru asta:</p>
+
+  <h3>GET: citești ceva</h3>
+  <pre><code>GET https://jsonplaceholder.typicode.com/posts/1</code></pre>
+  <p>Ar trebui să primești <code>200 OK</code> și postarea cu id 1, în JSON. Fără <code>/1</code> la final primești lista cu toate cele 100 de postări.</p>
+
+  <h3>POST: creezi ceva</h3>
+  <pre><code>POST https://jsonplaceholder.typicode.com/posts
+
+<span class="cm">Body → raw → JSON:</span>
+{
+  "title": "Tema 4",
+  "body": "Prima mea cerere POST",
+  "userId": 1
+}</code></pre>
+  <p>Ar trebui să primești <code>201 Created</code> și obiectul tău, cu <code>"id": 101</code> adăugat de server.</p>
+
+  <h3>PUT: înlocuiești ceva</h3>
+  <pre><code>PUT https://jsonplaceholder.typicode.com/posts/1
+
+<span class="cm">Body → raw → JSON:</span>
+{ "id": 1, "title": "Titlu nou", "body": "Text nou", "userId": 1 }</code></pre>
+  <p>Ar trebui să primești <code>200 OK</code> cu obiectul trimis.</p>
+
+  <h3>DELETE: ștergi ceva</h3>
+  <pre><code>DELETE https://jsonplaceholder.typicode.com/posts/1</code></pre>
+  <p>Fără body. Ar trebui să primești <code>200 OK</code> și <code>{}</code>.</p>
+  <p>JSONPlaceholder e o API falsă: răspunde ca și cum ar salva, dar nu salvează nimic. După POST, un <code>GET /posts/101</code> dă tot 404. API-urile din temele 5–7 chiar salvează ce trimiți cu POST și chiar șterg cu DELETE.</p>
+
+  <h3>JSON pe scurt</h3>
+  <p>JSON e formatul de date folosit de aproape toate API-urile. Reguli: obiectele sunt între <code>{ }</code>, listele între <code>[ ]</code>, cheile și textele <strong>doar</strong> între ghilimele duble, numerele și <code>true</code>/<code>false</code>/<code>null</code> fără ghilimele, iar după ultimul element nu se pune virgulă. Butonul <em>Beautify</em> din Postman îl aranjează frumos.</p>
+
+  <h2 id="teste-postman">Cum scrii teste în Postman</h2>
+  <p>Fiecare cerere are tab-ul <em>Scripts → Post-response</em>, în versiunile mai vechi <em>Tests</em>. Codul de acolo e JavaScript și rulează după ce vine răspunsul. În dreapta ai <strong>Snippets</strong>: un click pe <em>„Status code: Code is 200”</em> scrie singur testul. Exemplu din cererea 1 a colecției:</p>
+  <pre><code>pm.test("Status 200 OK", () =&gt; pm.response.to.have.status(200));
+
+pm.test("Content-Type este text/html", () =&gt; {
+  pm.expect(pm.response.headers.get("Content-Type")).to.include("text/html");
+});
+
+const html = pm.response.text();
+pm.test("Pagina are exact 4 carduri &lt;article&gt;", () =&gt; {
+  pm.expect((html.match(/&lt;article/g) || []).length).to.eql(4);
+});
+
+<span class="cm">// Salvăm calea către CSS pentru cererea următoare</span>
+const match = html.match(/&lt;link rel="stylesheet" href="([^"]+)"/);
+if (match) pm.collectionVariables.set("cssPath", match[1]);</code></pre>
+  <ul>
+    <li><code>pm.test(nume, funcție)</code> declară un test. Dacă funcția aruncă o eroare, testul apare cu roșu.</li>
+    <li><code>pm.response</code> e răspunsul: <code>.to.have.status(200)</code> verifică statusul, <code>.headers.get()</code> citește un antet, <code>.text()</code> dă corpul ca text, <code>.json()</code> îl dă ca obiect JavaScript, iar <code>.responseTime</code> e timpul în ms.</li>
+    <li><code>pm.expect(x).to.include / .to.eql / .to.match / .to.be.below</code> sunt aserțiuni din biblioteca Chai.</li>
+    <li><code>pm.collectionVariables.set</code> salvează o valoare pe care altă cerere o folosește ca <code>{{cssPath}}</code>. Așa înlănțuiești cereri: răspunsul uneia devine parametru pentru alta.</li>
+    <li>Ca să salvezi o cerere nouă în colecție: <kbd>Ctrl</kbd>+<kbd>S</kbd> → alegi colecția.</li>
+  </ul>
+  <p>Pentru o API JSON, un test tipic arată așa:</p>
+  <pre><code>pm.test("POST creează postarea", () =&gt; {
+  pm.response.to.have.status(201);
+  const data = pm.response.json();
+  pm.expect(data.title).to.eql("Tema 4");
+  pm.expect(data).to.have.property("id");
+});</code></pre>
+  <p>Toată colecția se poate rula și din terminal, cu Newman: <code>npx newman run t4-p1-card-grid.postman_collection.json</code>.</p>
+
+  <!-- ===================================================== GLOSAR -->
+  <h2 id="glosar">Glosar de termeni</h2>
+  <dl class="glosar">
+    <dt>API</dt><dd>Un server care răspunde cu date (de obicei JSON), nu cu pagini. Îl folosesc alte programe, nu oamenii direct.</dd>
+    <dt>Atribut</dt><dd>Informație în tag-ul de deschidere: <code>class="card"</code>, <code>href="#x"</code>.</dd>
+    <dt>Box model</dt><dd>Cutia oricărui element: content, padding, border, margin.</dd>
+    <dt>Breakpoint</dt><dd>Lățimea la care se schimbă layout-ul. În temă: 40rem și 64rem.</dd>
+    <dt>Cascada</dt><dd>Regulile prin care browserul alege între declarații care se bat cap în cap: importanță, specificitate, ordine.</dd>
+    <dt>Clasă</dt><dd>Nume de grup pus pe elemente cu <code>class</code>; în CSS se scrie cu punct (<code>.card</code>).</dd>
+    <dt>Client</dt><dd>Programul care trimite cereri: browserul, Postman, <code>curl</code>.</dd>
+    <dt>DevTools</dt><dd>Uneltele de dezvoltator din browser (<kbd>F12</kbd>): Elements, Console, Network.</dd>
+    <dt>DOM</dt><dd>Arborele de elemente construit de browser din HTML. JavaScript lucrează cu el.</dd>
+    <dt>Element</dt><dd>Tag de deschidere + conținut + tag de închidere.</dd>
+    <dt>Endpoint</dt><dd>O adresă a unui API care face un lucru anume, de exemplu <code>GET /posts/1</code>.</dd>
+    <dt>Flexbox</dt><dd>Sistem de așezare pe o direcție: rând sau coloană.</dd>
+    <dt>Fragment</dt><dd>Partea <code>#…</code> a adresei. Nu se trimite la server.</dd>
+    <dt>Grid</dt><dd>Sistem de așezare pe rânduri și coloane.</dd>
+    <dt>Header (antet HTTP)</dt><dd>O pereche <code>Nume: valoare</code> trimisă cu cererea sau răspunsul. Nu se confundă cu elementul <code>&lt;header&gt;</code>.</dd>
+    <dt>HTTP / HTTPS</dt><dd>Protocolul prin care clientul vorbește cu serverul; HTTPS e varianta criptată.</dd>
+    <dt>id</dt><dd>Nume unic pe pagină; în CSS se scrie cu diez (<code>#topic</code>).</dd>
+    <dt>JSON</dt><dd>Format de date text: <code>{ "cheie": "valoare" }</code>.</dd>
+    <dt>localhost / 127.0.0.1</dt><dd>Calculatorul tău. Un server pornit pe el e accesibil doar de pe el.</dd>
+    <dt>Media query</dt><dd>Regulă CSS care se aplică doar în anumite condiții: <code>@media (min-width: 40rem)</code>.</dd>
+    <dt>Metodă HTTP</dt><dd>Ce vrei să faci: GET, POST, PUT, PATCH, DELETE.</dd>
+    <dt>MIME type / Content-Type</dt><dd>Tipul conținutului: <code>text/html</code>, <code>text/css</code>, <code>application/json</code>.</dd>
+    <dt>Mobile-first</dt><dd>Scrii întâi CSS pentru telefon și adaugi reguli pentru ecrane mai mari.</dd>
+    <dt>Node.js</dt><dd>Program care rulează JavaScript în afara browserului. Pe el rulează serverul și testele.</dd>
+    <dt>npm</dt><dd>Managerul de pachete al lui Node; rulează și scripturile din <code>package.json</code>.</dd>
+    <dt>Port</dt><dd>Numărul „ușii” pe care ascultă un server: <code>:3000</code>.</dd>
+    <dt>Promise</dt><dd>Un rezultat care va veni mai târziu: o valoare sau o eroare.</dd>
+    <dt>Pseudo-clasă</dt><dd>O stare a elementului în selector: <code>:hover</code>, <code>:focus-visible</code>.</dd>
+    <dt>rem</dt><dd>Unitate relativă la fontul rădăcinii; implicit 1rem = 16px.</dd>
+    <dt>Selector</dt><dd>Partea unei reguli CSS care spune pe ce elemente se aplică.</dd>
+    <dt>Server static</dt><dd>Server care doar trimite fișiere existente, fără să genereze nimic, ca cel din temă.</dd>
+    <dt>Specificitate</dt><dd>Cât de precis e un selector; decide care regulă câștigă.</dd>
+    <dt>Status code</dt><dd>Numărul din răspuns care spune cum a mers: 200, 404, 500.</dd>
+    <dt>Tag</dt><dd>Numele dintre <code>&lt; &gt;</code>: <code>&lt;h1&gt;</code>, <code>&lt;/h1&gt;</code>.</dd>
+    <dt>URL</dt><dd>Adresa completă a unei resurse: protocol, host, port, cale, query, fragment.</dd>
+    <dt>Viewport</dt><dd>Zona vizibilă a paginii în browser; lățimea ei decide media queries.</dd>
+  </dl>
 </div>
+
+<a class="to-top" href="#cuprins">↑ Cuprins</a>
 </body>
 </html>
