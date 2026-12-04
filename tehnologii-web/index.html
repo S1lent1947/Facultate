@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tehnologii Web</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@400;600&family=Space+Grotesk:wght@700&display=swap">
+<style>
+  :root { --bg: #f3f5f8; --surface: #fff; --ink: #172033; --muted: #4a5568; --accent: #175cd3; --border: #d3d9e3; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0e1420; --surface: #151d2d; --ink: #e5eaf3; --muted: #a4afc2; --accent: #7fa8ff; --border: #2a3750; color-scheme: dark; }
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: "IBM Plex Sans", system-ui, sans-serif; line-height: 1.6; padding: 0 16px; }
+  main { max-width: 40rem; margin-inline: auto; padding-block: 3rem; }
+  .eyebrow { font-family: "IBM Plex Mono", monospace; font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin: 0 0 0.5rem; }
+  h1 { font-family: "Space Grotesk", system-ui, sans-serif; font-size: 2.4rem; line-height: 1.15; margin: 0; }
+  ul { list-style: none; padding: 0; margin: 2rem 0 0; display: grid; gap: 1rem; }
+  a.tema { display: block; padding: 1rem 1.1rem; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; color: inherit; text-decoration: none; }
+  a.tema:hover { border-color: var(--accent); }
+  a.tema:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .nr { font-family: "IBM Plex Mono", monospace; font-size: 0.8rem; color: var(--accent); }
+  .titlu { display: block; font-family: "Space Grotesk", system-ui, sans-serif; font-size: 1.25rem; font-weight: 700; margin-top: 0.15rem; }
+  .desc { display: block; color: var(--muted); font-size: 0.95rem; margin-top: 0.25rem; }
+</style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">Facultate · Tehnologii Web</p>
+  <h1>Teme explicate</h1>
+  <ul>
+    <li>
+      <a class="tema" href="tema4/">
+        <span class="nr">Tema 4 · Proiectul 1</span>
+        <span class="titlu">Responsive Card Grid</span>
+        <span class="desc">HTML, CSS (Flexbox, Grid, media queries), bazele HTTP și Postman.</span>
+      </a>
+    </li>
+    <li>
+      <a class="tema" href="tema5/">
+        <span class="nr">Tema 5 · Proiectul 3</span>
+        <span class="titlu">Repararea API-ului de întâlniri</span>
+        <span class="desc">API-uri REST, Express, coduri de status, contractul JSON și Postman.</span>
+      </a>
+    </li>
+  </ul>
+</main>
+</body>
+</html>

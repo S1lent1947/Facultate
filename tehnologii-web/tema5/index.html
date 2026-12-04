@@ -1,0 +1,1095 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tema 5 Meeting API</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+  /* Layout: o singura coloana de lectura, impartita in trei parti; aceleasi culori ca pagina din tema. */
+  :root {
+    --bg: #f3f5f8;
+    --surface: #ffffff;
+    --ink: #172033;
+    --muted: #4a5568;
+    --accent: #175cd3;
+    --accent-ink: #ffffff;
+    --border: #d3d9e3;
+    --code-bg: #eaeef4;
+    --ok: #17703f;
+    --warn: #a3470a;
+    --seg-1: #d6e3fb;
+    --seg-2: #a9c4f5;
+    --seg-4: #6f9cec;
+    --bm-margin: #f6c999;
+    --bm-border: #fbdd94;
+    --bm-padding: #c2d58e;
+    --bm-content: #93bfd0;
+    --font-display: "Space Grotesk", system-ui, sans-serif;
+    --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0e1420; --surface: #151d2d; --ink: #e5eaf3; --muted: #a4afc2; --accent: #7fa8ff; --accent-ink: #0e1420;
+      --border: #2a3750; --code-bg: #101827; --ok: #52c98d; --warn: #f2a65e;
+      --seg-1: #1d2d4d; --seg-2: #24407a; --seg-4: #3463c4;
+      --bm-margin: #6a4524; --bm-border: #6b5622; --bm-padding: #46592a; --bm-content: #26505f;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0e1420; --surface: #151d2d; --ink: #e5eaf3; --muted: #a4afc2; --accent: #7fa8ff; --accent-ink: #0e1420;
+    --border: #2a3750; --code-bg: #101827; --ok: #52c98d; --warn: #f2a65e;
+    --seg-1: #1d2d4d; --seg-2: #24407a; --seg-4: #3463c4;
+    --bm-margin: #6a4524; --bm-border: #6b5622; --bm-padding: #46592a; --bm-content: #26505f;
+    color-scheme: dark;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.65;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .wrap { max-width: 50rem; margin-inline: auto; padding-block: 2.5rem 5rem; }
+
+  h1, h2, h3 { font-family: var(--font-display); line-height: 1.2; text-wrap: balance; margin: 0; }
+  h1 { font-size: clamp(2rem, 6vw, 2.9rem); letter-spacing: -0.01em; }
+  h2 { font-size: 1.6rem; margin-top: 3.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+  h3 { font-size: 1.15rem; margin-top: 2.25rem; }
+  p, ul, ol, dl { margin: 0.75rem 0 0; }
+  li + li { margin-top: 0.3rem; }
+  a { color: var(--accent); text-underline-offset: 0.2em; }
+  a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+  strong { font-weight: 600; }
+  kbd { font-family: var(--font-mono); font-size: 0.8em; background: var(--surface); border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; padding: 0.05em 0.35em; white-space: nowrap; }
+
+  .eyebrow { font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin: 0 0 0.6rem; }
+  .lede { font-size: 1.15rem; color: var(--muted); max-width: 40rem; }
+
+  code { font-family: var(--font-mono); font-size: 0.88em; background: var(--code-bg); padding: 0.1em 0.35em; border-radius: 4px; overflow-wrap: anywhere; }
+  pre {
+    margin: 1rem 0 0;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.9rem 1rem;
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    line-height: 1.55;
+    tab-size: 2;
+  }
+  pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+  .cm { color: var(--muted); font-style: italic; }
+  .ln { display: inline-block; width: 2.2ch; margin-right: 1.4ch; text-align: right; color: var(--muted); user-select: none; }
+
+  .status { list-style: none; padding: 0; margin-top: 1.5rem; display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .status li { margin: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 0.35rem 0.85rem; font-size: 0.9rem; }
+  .status b { font-family: var(--font-mono); color: var(--ok); font-weight: 500; margin-right: 0.3rem; }
+  .status .warn b { color: var(--warn); }
+  .downloads { margin-top: 1rem; font-size: 0.95rem; color: var(--muted); }
+
+  .toc { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; margin-top: 2rem; padding: 1rem 1.1rem; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; font-size: 0.95rem; }
+  @media (min-width: 44rem) { .toc { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .toc-head { font-family: var(--font-display); font-weight: 700; margin: 0; }
+  .toc-head + ul { list-style: none; padding: 0; margin: 0.4rem 0 0; }
+  .toc ul + .toc-head { margin-top: 1rem; }
+  .toc li + li { margin-top: 0.15rem; }
+
+  .part { margin-top: 4.5rem; padding-top: 1.25rem; border-top: 3px solid var(--accent); }
+  .part-num { font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin: 0; }
+  .part-name { font-family: var(--font-display); font-size: clamp(1.8rem, 5vw, 2.3rem); font-weight: 700; line-height: 1.15; margin: 0.25rem 0 0; }
+  .part + h2 { border-top: 0; padding-top: 0; margin-top: 2.25rem; }
+
+  .note { margin-top: 1rem; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 0.85rem 1rem; }
+  .note.warn { border-color: var(--warn); }
+  .note > :first-child { margin-top: 0; }
+  .note-title { font-weight: 600; }
+
+  .table-wrap { overflow-x: auto; margin-top: 1rem; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.9rem; min-width: 30rem; }
+  th, td { text-align: left; vertical-align: top; padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--border); }
+  th { font-family: var(--font-display); font-weight: 500; font-size: 0.85rem; color: var(--muted); }
+  td code { white-space: nowrap; }
+  td.num { font-family: var(--font-mono); white-space: nowrap; }
+
+  dl.lines { margin-top: 1rem; }
+  dl.lines dt { font-family: var(--font-mono); font-size: 0.85rem; font-weight: 500; color: var(--accent); margin-top: 1rem; overflow-wrap: anywhere; }
+  dl.lines dd { margin: 0.2rem 0 0; }
+  dl.glosar dt { font-weight: 600; margin-top: 0.9rem; }
+  dl.glosar dd { margin: 0.1rem 0 0; color: var(--ink); }
+
+  .tag { display: inline-block; font-family: var(--font-mono); font-size: 0.75rem; padding: 0.05rem 0.45rem; border-radius: 4px; border: 1px solid currentColor; }
+  .tag.ok { color: var(--ok); } .tag.bad { color: var(--warn); }
+
+  /* Rigla de breakpoint-uri */
+  .ruler { margin: 1.5rem 0 0; }
+  .ruler-track { position: relative; padding-top: 1.6rem; padding-bottom: 2.4rem; }
+  .bar { display: flex; height: 3.2rem; border-radius: 6px; overflow: hidden; border: 1px solid var(--border); }
+  .seg { display: flex; flex-direction: column; justify-content: center; padding: 0 0.5rem; min-width: 0; line-height: 1.2; }
+  .seg b { font-family: var(--font-display); font-size: 0.95rem; }
+  .seg span { font-family: var(--font-mono); font-size: 0.68rem; color: var(--ink); opacity: 0.8; white-space: nowrap; }
+  .s1 { width: 50%; background: var(--seg-1); }
+  .s2 { width: 30%; background: var(--seg-2); }
+  .s4 { width: 20%; background: var(--seg-4); }
+  .mark { position: absolute; font-family: var(--font-mono); font-size: 0.7rem; color: var(--muted); white-space: nowrap; transform: translateX(-50%); }
+  .mark.top { top: 0; }
+  .mark.bottom { bottom: 0; padding-top: 0.5rem; }
+  .mark.bottom::before { content: ""; position: absolute; left: 50%; top: -0.35rem; width: 1px; height: 0.75rem; background: var(--ink); }
+  .mark.end { transform: translateX(-100%); }
+  .mark.end::before { left: auto; right: 0; }
+  .at50 { left: 50%; } .at80 { left: 80%; } .at25 { left: 25%; } .at60 { left: 60%; } .at100 { left: 100%; }
+  figure { margin: 0; }
+  figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 0.4rem; }
+
+  .shots { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin: 1.5rem 0 0; }
+  @media (min-width: 44rem) { .shots { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } .shots .wide { grid-column: 1 / -1; } }
+  .shots img { display: block; width: 100%; max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 6px; }
+
+  /* Anatomia URL-ului */
+  .url { display: flex; flex-wrap: wrap; margin-top: 1rem; font-family: var(--font-mono); font-size: 0.95rem; }
+  .u { padding: 0.35rem 0.4rem; }
+  .u-proto { background: var(--bm-margin); } .u-host { background: var(--bm-border); } .u-port { background: var(--bm-padding); }
+  .u-path { background: var(--bm-content); } .u-query { background: var(--seg-2); } .u-hash { background: var(--seg-1); }
+  .swatch { display: inline-block; width: 0.8em; height: 0.8em; border-radius: 2px; margin-right: 0.4em; vertical-align: -0.05em; }
+
+  /* Box model */
+  .bm { position: relative; padding: 1.7rem 1rem 1rem; border-radius: 4px; color: var(--ink); }
+  .bm-margin { background: var(--bm-margin); margin-top: 1rem; }
+  .bm-border { background: var(--bm-border); }
+  .bm-padding { background: var(--bm-padding); }
+  .bm-content { background: var(--bm-content); padding: 0.8rem; text-align: center; font-family: var(--font-mono); font-size: 0.85rem; }
+  .bm-label { position: absolute; top: 0.3rem; left: 0.6rem; font-family: var(--font-mono); font-size: 0.75rem; }
+
+  /* Demo-uri live */
+  .demo { margin-top: 1rem; padding: 1rem; background: var(--surface); border: 1px dashed var(--border); border-radius: 8px; }
+  .demo-cap { margin: 0 0 0.4rem; font-size: 0.85rem; color: var(--muted); }
+  .demo-cap + .demo-row, .demo-row + .demo-cap { margin-top: 0; }
+  .demo-row + .demo-cap { margin-top: 0.9rem; }
+  .box { display: inline-block; font-family: var(--font-mono); font-size: 0.8rem; background: var(--seg-2); border-radius: 4px; padding: 0.3rem 0.6rem; }
+  .demo-row { display: flex; gap: 0.5rem; padding: 0.4rem; background: var(--code-bg); border-radius: 6px; }
+  .jc-center { justify-content: center; }
+  .jc-between { justify-content: space-between; }
+  .demo-block { background: var(--seg-1); border: 1px solid var(--seg-4); padding: 0.3rem 0.6rem; font-family: var(--font-mono); font-size: 0.8rem; }
+  .demo-block + .demo-block { margin-top: 0.4rem; }
+  .demo-inline { background: var(--bm-border); outline: 1px solid var(--warn); font-family: var(--font-mono); font-size: 0.85em; padding: 0 0.2em; }
+  .demo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+  .demo-grid .box { display: block; text-align: center; }
+  .mini-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+  .mini-card { display: flex; flex-direction: column; gap: 0.35rem; padding: 0.6rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); min-width: 0; }
+  .mini-media { aspect-ratio: 16 / 9; border-radius: 4px; background: linear-gradient(135deg, var(--seg-4), var(--seg-1)); }
+  .mini-title { font-weight: 600; font-size: 0.9rem; line-height: 1.3; overflow-wrap: anywhere; }
+  .mini-text { font-size: 0.8rem; color: var(--muted); line-height: 1.4; }
+  .mini-link { margin-top: auto; font-size: 0.8rem; font-weight: 600; color: var(--accent); text-decoration: underline; }
+
+  .to-top {
+    position: fixed;
+    right: max(16px, env(safe-area-inset-right, 0px));
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    background: var(--accent);
+    color: var(--accent-ink);
+    padding: 0.5rem 0.9rem;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-decoration: none;
+    box-shadow: 0 2px 10px rgb(0 0 0 / 0.25);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; }
+  }
+  /* Adaugate pentru tema 5: diff-uri si drumul cererii prin aplicatie */
+  :root { --del-bg: #fde4e2; --add-bg: #dcf3e2; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --del-bg: #4a1f1f; --add-bg: #173a25; } }
+  :root[data-theme="dark"] { --del-bg: #4a1f1f; --add-bg: #173a25; }
+  .del, .add { display: inline-block; min-width: 100%; }
+  .del { background: var(--del-bg); }
+  .add { background: var(--add-bg); }
+  ol.flow { list-style: none; padding: 0; margin-top: 1rem; counter-reset: step; }
+  ol.flow > li { position: relative; margin: 0; padding: 0.7rem 0.9rem 0.7rem 3rem; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; counter-increment: step; }
+  ol.flow > li + li { margin-top: 1.4rem; }
+  ol.flow > li + li::after { content: "↓"; position: absolute; top: -1.35rem; left: 1.35rem; color: var(--muted); }
+  ol.flow > li::before { content: counter(step); position: absolute; left: 0.8rem; top: 0.7rem; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-family: var(--font-mono); font-size: 0.8rem; display: grid; place-items: center; }
+  ol.flow code { white-space: normal; }
+  .flow-note { display: block; font-size: 0.88rem; color: var(--muted); margin-top: 0.2rem; }
+  li > a { overflow-wrap: anywhere; }
+  table.diag { min-width: 40rem; }
+  table.diag td code { white-space: normal; overflow-wrap: anywhere; }
+  .checks { list-style: none; padding: 0; }
+  .checks li { padding-left: 1.6rem; position: relative; }
+  .checks li::before { content: "✓"; position: absolute; left: 0.2rem; color: var(--ok); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Tehnologii Web · Tema 5 · Proiectul 3</p>
+    <h1>Repararea API-ului de întâlniri</h1>
+    <p class="lede">Cele 4 defecte din <code>meeting-router.js</code> găsite, explicate și reparate, plus tot ce trebuie să știi despre API-uri, Express și Postman ca să le înțelegi.</p>
+    <ul class="status">
+      <li><b>12/12</b>teste Node (<code>npm test</code>)</li>
+      <li><b>4/4</b>defecte reparate, un singur fișier modificat</li>
+      <li><b>72/72</b>verificări Postman (18 cereri)</li>
+    </ul>
+    <p class="downloads">Descarcă: <a href="solutie/meeting-router.js" download>meeting-router.js (soluția)</a> · <a href="t5-p3-meeting-api.postman_collection.json" download>colecția Postman</a> · <a href="../">toate temele</a></p>
+    <nav class="toc" id="cuprins" aria-label="Cuprins">
+      <div>
+        <p class="toc-head">Partea 1 · Bazele API-urilor</p>
+        <ul>
+          <li><a href="#api">Ce e un API</a></li>
+          <li><a href="#rest">Resurse, URL-uri, metode</a></li>
+          <li><a href="#params">Parametri: cale, query, corp</a></li>
+          <li><a href="#status">Codurile de status</a></li>
+          <li><a href="#json">JSON și forma răspunsului</a></li>
+          <li><a href="#express">Express: rute și middleware</a></li>
+          <li><a href="#ciclu">Drumul unei cereri</a></li>
+          <li><a href="#sortare">Sortarea în JavaScript</a></li>
+          <li><a href="#fetch">fetch și timeout</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="toc-head">Partea 2 · Tema 5</p>
+        <ul>
+          <li><a href="#cerinta">Cerința pe scurt</a></li>
+          <li><a href="#diagnostic">Diagnosticul</a></li>
+          <li><a href="#solutie">Soluția</a></li>
+          <li><a href="#defecte">Cele 4 defecte, pe rând</a></li>
+          <li><a href="#explica">Ce explici la final</a></li>
+          <li><a href="#alternative">Variante care pică</a></li>
+          <li><a href="#fisiere">Fișierele proiectului</a></li>
+          <li><a href="#teste">Testele</a></li>
+          <li><a href="#rulare">Rulare pe Windows</a></li>
+          <li><a href="#bugs">Probleme în codul primit</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="toc-head">Partea 3 · Postman</p>
+        <ul>
+          <li><a href="#postman">Colecția pentru tema 5</a></li>
+          <li><a href="#postman-manual">Cereri făcute de mână</a></li>
+          <li><a href="#postman-teste">Testul de contract</a></li>
+        </ul>
+        <p class="toc-head">La final</p>
+        <ul>
+          <li><a href="#glosar">Glosar de termeni</a></li>
+          <li><a href="https://s1lent1947.github.io/Facultate/tehnologii-web/tema4/">Tema 4 (HTML, CSS, HTTP)</a></li>
+        </ul>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ===================================================== PARTEA 1 -->
+  <div class="part" id="partea-1">
+    <p class="part-num">Partea 1</p>
+    <p class="part-name">Bazele API-urilor</p>
+    <p>Ce ai nevoie ca să înțelegi tema. Bazele HTTP (adrese, cereri, antete) sunt explicate în <a href="https://s1lent1947.github.io/Facultate/tehnologii-web/tema4/#http">pagina temei 4</a>; aici continuăm de acolo.</p>
+  </div>
+
+  <h2 id="api">Ce e un API</h2>
+  <p>La tema 4, serverul trimitea <strong>pagini</strong>: HTML și CSS, pe care browserul le desena pentru un om. La tema 5, serverul trimite <strong>date</strong>, în format JSON, pentru alte programe. Un astfel de server se numește <strong>API</strong> (<em>Application Programming Interface</em>).</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th></th><th>Server de pagini (tema 4)</th><th>API (tema 5)</th></tr></thead>
+      <tbody>
+        <tr><td>Răspunde cu</td><td>HTML, CSS, imagini</td><td>JSON</td></tr>
+        <tr><td>Citit de</td><td>un om, prin browser</td><td>un program: frontend, aplicație de telefon, Postman, teste</td></tr>
+        <tr><td>Exemplu de răspuns</td><td><code>&lt;h1&gt;Web lab tools&lt;/h1&gt;</code></td><td><code>{"data":{"id":"m1","title":"Zebra planning"}}</code></td></tr>
+        <tr><td>Protocolul</td><td colspan="2">același: HTTP, cu metode, coduri de status și antete</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Programul care cere datele se numește <strong>client</strong>. Pentru că nu e un om care să citească textul și să-și dea seama că ceva n-a mers, clientul se bazează pe reguli fixe: statusul, forma JSON-ului, numele câmpurilor. Aceste reguli formează <strong>contractul</strong> API-ului. Tema se numește „API contract repair” pentru că API-ul primit încălca acest contract în 4 locuri.</p>
+
+  <h2 id="rest">Resurse, URL-uri și metode</h2>
+  <p>Un API organizează datele în <strong>resurse</strong>. Aici resursa e întâlnirea (<em>meeting</em>). Fiecare întâlnire are <code>id</code>, <code>title</code> și <code>accepted</code> (<code>true</code> sau <code>false</code>). API-ul din temă are trei operații:</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Metodă și cale</th><th>Ce face</th><th>Succes</th><th>Erori posibile</th></tr></thead>
+      <tbody>
+        <tr><td><code>GET /api/meetings</code></td><td>lista tuturor întâlnirilor (colecția)</td><td class="num">200</td><td class="num">400</td></tr>
+        <tr><td><code>GET /api/meetings/:meetingId</code></td><td>o singură întâlnire</td><td class="num">200</td><td class="num">404</td></tr>
+        <tr><td><code>POST /api/meetings/:meetingId/accept</code></td><td>acceptă invitația</td><td class="num">200</td><td class="num">404, 409</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Stilul ăsta, în care URL-ul numește resursa iar metoda spune ce faci cu ea, se numește <strong>REST</strong>. Două reguli importante:</p>
+  <ul>
+    <li><strong>GET doar citește.</strong> Nu are voie să modifice nimic: browserele și motoarele de căutare pot trimite GET-uri singure (preîncărcare, indexare). De aceea acceptarea e <code>POST</code>, deși nu trimite date în corp.</li>
+    <li><strong>POST poate da rezultate diferite la repetare.</strong> Primul <code>POST /api/meetings/m1/accept</code> reușește (200). Al doilea dă eroare (409), pentru că m1 e deja acceptată. Un GET repetat dă mereu același rezultat, cât timp datele nu se schimbă.</li>
+  </ul>
+  <p>Datele de pornire, din <code>meeting-store.js</code>:</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>id</th><th>title</th><th>accepted</th></tr></thead>
+      <tbody>
+        <tr><td><code>m1</code></td><td>Zebra planning</td><td><code>false</code> (în așteptare)</td></tr>
+        <tr><td><code>m2</code></td><td>Alpha review</td><td><code>true</code> (deja acceptată)</td></tr>
+        <tr><td><code>m3</code></td><td>Middle workshop</td><td><code>false</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Datele stau în memoria serverului, nu într-o bază de date. La fiecare pornire a serverului revin la tabelul de mai sus.</p>
+
+  <h2 id="params">Parametri: de cale, query și corp</h2>
+  <p>Un client poate trimite informații serverului în trei locuri:</p>
+  <pre><code>POST /api/meetings/m1/accept?sort=title      { "nota": "ceva" }
+                   └┬┘         └────┬───┘    └───────┬───────┘
+          parametru de cale     query          corpul (body)</code></pre>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th></th><th>Parametru de cale</th><th>Query</th><th>Corp (body)</th></tr></thead>
+      <tbody>
+        <tr><td>Unde</td><td>în cale: <code>/m1</code></td><td>după <code>?</code>: <code>?sort=title&amp;order=desc</code></td><td>după antete, separat de URL</td></tr>
+        <tr><td>Rol</td><td><strong>care</strong> resursă</td><td><strong>cum</strong> să arate răspunsul: sortare, filtre, pagini</td><td>datele trimise: un formular, un obiect nou</td></tr>
+        <tr><td>În Express</td><td><code>request.params.meetingId</code></td><td><code>request.query.order</code></td><td><code>request.body</code> (cu <code>express.json()</code>)</td></tr>
+        <tr><td>În Postman</td><td>Params → Path Variables</td><td>Params → Query Params</td><td>Body → raw → JSON</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>În Express, ruta <code>/:meetingId</code> are un <strong>parametru</strong>: <code>:</code> înseamnă „orice valoare stă aici, salveaz-o sub numele <code>meetingId</code>”. Pentru <code>/api/meetings/m1</code>, <code>request.params.meetingId</code> e <code>"m1"</code>; pentru <code>/api/meetings/absent</code>, e <code>"absent"</code>.</p>
+
+  <h3>Query-ul poate fi mai mult decât un text</h3>
+  <p>Valorile din query nu ajung mereu ca text simplu. Am testat în Express 5 ce primește <code>request.query</code> cu cele două parsere disponibile:</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Query-ul din adresă</th><th>Parser <code>"simple"</code> (implicit în Express 5)</th><th>Parser <code>"extended"</code> (folosit în temă)</th></tr></thead>
+      <tbody>
+        <tr><td><code>sort=title&amp;order=desc</code></td><td><code>{ sort: "title", order: "desc" }</code></td><td>la fel</td></tr>
+        <tr><td><code>order=asc&amp;order=desc</code></td><td><code>{ order: ["asc", "desc"] }</code></td><td>la fel</td></tr>
+        <tr><td><code>sort[0]=title</code></td><td><code>{ "sort[0]": "title" }</code></td><td><code>{ sort: ["title"] }</code></td></tr>
+        <tr><td><code>sort[a]=b</code></td><td><code>{ "sort[a]": "b" }</code></td><td><code>{ sort: { a: "b" } }</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Un parametru repetat devine listă, iar cu parserul <code>extended</code> parantezele drepte fac liste sau obiecte. O listă sau un obiect nu e niciodată <code>===</code> cu textul <code>"title"</code>, așa că validarea din router le respinge pe toate cu 400, fără cod special. Spec-ul cere exact asta: „parametrii repetați sau structurați returnează 400”.</p>
+
+  <h2 id="status">Codurile de status într-un API</h2>
+  <p>Statusul e primul lucru pe care îl citește clientul și decide ce face mai departe. Clasa lui (prima cifră) contează cel mai mult:</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Clasa</th><th>Înseamnă</th><th>Codurile din temă</th></tr></thead>
+      <tbody>
+        <tr><td class="num">2xx</td><td>a reușit</td><td><code>200 OK</code>: lista, citirea, acceptarea</td></tr>
+        <tr><td class="num">4xx</td><td>clientul a cerut ceva greșit sau imposibil</td><td><code>400</code> sortare sau JSON invalid · <code>404</code> nu există · <code>409</code> conflict</td></tr>
+        <tr><td class="num">5xx</td><td>serverul a greșit</td><td><code>500</code>: o eroare neașteptată în stocare</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>409 Conflict</h3>
+  <p>Cererea e corectă și resursa există, dar <strong>starea</strong> ei nu permite operația. Acceptarea unei invitații deja acceptate e exemplul clasic. Diferența față de alte erori:</p>
+  <ul>
+    <li><code>400</code>: cererea e greșită în sine (de exemplu <code>order=random</code>). Repetată, va fi mereu greșită.</li>
+    <li><code>404</code>: resursa nu există.</li>
+    <li><code>409</code>: cererea ar fi fost bună, dar nu acum, în starea curentă.</li>
+  </ul>
+  <h3>De ce contează statusul pentru client</h3>
+  <p>În JavaScript, <code>fetch</code> are proprietatea <code>response.ok</code>, care e <code>true</code> pentru orice status între 200 și 299. Aproape orice client verifică întâi asta:</p>
+  <pre><code>const response = await fetch("/api/meetings/m2/accept", { method: "POST" });
+if (response.ok) {
+  const body = await response.json();
+  arataMesaj(`Ai acceptat: ${body.data.title}`);   <span class="cm">// cu 200 + eroare în corp: body.data e undefined → crash</span>
+} else {
+  arataEroare("Nu s-a putut accepta");
+}</code></pre>
+  <p>Exact asta era defectul 2: răspunsul avea status 200, deci clientul intra pe ramura de succes, deși în corp era o eroare.</p>
+
+  <h2 id="json">JSON și forma răspunsului</h2>
+  <p>JSON e text cu o structură simplă: obiecte între <code>{ }</code>, liste între <code>[ ]</code>, chei între ghilimele duble. Contractul temei fixează <strong>forma exterioară</strong> a fiecărui răspuns, numită și <em>envelope</em> (plic):</p>
+  <pre><code><span class="cm">// Succes: valoarea stă mereu în "data"</span>
+{ "data": [ { "id": "m2", "title": "Alpha review", "accepted": true }, … ] }   <span class="cm">← listă</span>
+{ "data": { "id": "m1", "title": "Zebra planning", "accepted": false } }        <span class="cm">← un obiect</span>
+
+<span class="cm">// Eroare: mereu "error", cu "code" și "message"</span>
+{ "error": { "code": "meeting_not_found", "message": "Meeting not found" } }</code></pre>
+  <ul>
+    <li><code>code</code> e pentru programe: e stabil, fără spații, și poți scrie <code>if (body.error.code === "already_accepted")</code>.</li>
+    <li><code>message</code> e pentru oameni: îl poți afișa direct sau îl poți schimba oricând, fără să strici clienții.</li>
+  </ul>
+  <p>Avantajul unei forme constante: clientul își scrie o singură funcție pentru toate cererile:</p>
+  <pre><code>async function api(path, options) {
+  const response = await fetch(path, options);
+  const body = await response.json();
+  if (!response.ok) throw new Error(body.error.message);   <span class="cm">// 4xx/5xx → { error }</span>
+  return body.data;                                        <span class="cm">// 2xx → { data }</span>
+}
+
+const lista = await api("/api/meetings");
+const m1 = await api("/api/meetings/m1");   <span class="cm">// pe codul inițial: undefined, obiectul nu era în "data"</span></code></pre>
+
+  <h2 id="express">Express: aplicație, rute și middleware</h2>
+  <p><strong>Express</strong> e cea mai folosită bibliotecă pentru servere web în Node.js. Tema folosește versiunea 5.1.0. Serverul din tema 4 era scris de mână cu <code>node:http</code>; Express face aceeași treabă, dar mai ușor.</p>
+  <h3>O rută</h3>
+  <pre><code>app.get("/health", (request, response) =&gt; {
+  response.json({ status: "ok" });
+});</code></pre>
+  <ul>
+    <li><code>app.get(cale, funcție)</code>: când vine un <code>GET</code> pe calea asta, rulează funcția. Există și <code>app.post</code>, <code>app.put</code>, <code>app.delete</code>.</li>
+    <li>Funcția se numește <strong>handler</strong>. Primește <code>request</code> (cererea: <code>params</code>, <code>query</code>, <code>body</code>, antete) și <code>response</code> (cu care construiești răspunsul).</li>
+    <li><code>response.json(obiect)</code> transformă obiectul în text JSON, pune antetul <code>Content-Type: application/json; charset=utf-8</code> și trimite răspunsul. Statusul implicit e 200.</li>
+    <li><code>response.status(404).json(…)</code> setează statusul înainte. <code>status()</code> doar îl reține; <code>json()</code> e cel care trimite.</li>
+  </ul>
+  <div class="note warn">
+    <p class="note-title">Regula de aur</p>
+    <p>Fiecare handler trebuie, pe <strong>fiecare</strong> ramură, fie să trimită un răspuns (<code>response.json</code>, <code>response.send</code>, <code>response.end</code>), fie să dea cererea mai departe cu <code>next()</code>. Dacă funcția se termină fără niciuna, Express nu face nimic în locul tău: clientul așteaptă la nesfârșit. Ăsta era defectul 1.</p>
+  </div>
+  <p>De aceea în temă fiecare răspuns e scris cu <code>return response…</code>: <code>return</code> oprește funcția imediat, ca să nu se ajungă la alt cod după ce răspunsul a fost trimis.</p>
+
+  <h3>Middleware</h3>
+  <p>Un <strong>middleware</strong> e o funcție prin care trece cererea înainte să ajungă la rute. Se adaugă cu <code>app.use(...)</code> și rulează <strong>în ordinea în care e scris</strong>. Fiecare middleware poate răspunde el însuși sau poate chema <code>next()</code> ca să predea cererea următorului.</p>
+  <pre><code>app.use(express.json());                     <span class="cm">// citește corpul JSON în request.body</span>
+app.use(express.static(publicDirectory));    <span class="cm">// trimite fișiere din public/, dacă există</span>
+app.use("/api/meetings", router);            <span class="cm">// rutele întâlnirilor, sub prefixul /api/meetings</span>
+app.use((request, response) =&gt; { … });       <span class="cm">// nimeni n-a răspuns → 404</span>
+app.use((error, request, response, next) =&gt; { … });  <span class="cm">// 4 parametri → handler de erori</span></code></pre>
+  <ul>
+    <li><strong>Router</strong>: un grup de rute, montat sub un prefix. În <code>meeting-router.js</code>, ruta <code>"/"</code> înseamnă de fapt <code>/api/meetings</code>, iar <code>"/:meetingId"</code> înseamnă <code>/api/meetings/:meetingId</code>.</li>
+    <li><strong>Handler-ul de erori</strong> are 4 parametri, iar primul e eroarea. Express îl recunoaște după numărul de parametri. Când un handler aruncă o eroare cu <code>throw</code>, Express sare peste restul și ajunge direct aici. În Express 5 se întâmplă la fel și cu un Promise respins dintr-o funcție <code>async</code>.</li>
+  </ul>
+
+  <h2 id="ciclu">Drumul unei cereri prin aplicație</h2>
+  <p>Așa trece o cerere prin <code>app.js</code>, de sus în jos. La fiecare pas, fie răspunde cineva și drumul se oprește, fie cererea merge mai departe:</p>
+  <ol class="flow">
+    <li><code>express.json()</code><span class="flow-note">Dacă cererea are corp JSON, îl citește în <code>request.body</code>. Un JSON stricat produce o eroare, care sare direct la pasul 6: <code>400 invalid_json</code>.</span></li>
+    <li><code>GET /health</code><span class="flow-note">Răspunde <code>{"status":"ok"}</code>. E folosit ca să verifici rapid că serverul merge.</span></li>
+    <li><code>express.static("public/")</code><span class="flow-note">Dacă există un fișier cu numele cerut, îl trimite. <code>GET /</code> primește <code>public/index.html</code>.</span></li>
+    <li><code>/api/meetings</code> → <code>meeting-router.js</code><span class="flow-note">Caută o rută potrivită pentru restul căii: <code>/</code>, <code>/:meetingId</code> sau <code>/:meetingId/accept</code>.</span></li>
+    <li>Handler-ul de 404<span class="flow-note">Nimeni n-a răspuns: <code>404 {"error":{"code":"not_found",…}}</code>. Prinde și <code>DELETE /api/meetings/m1</code>, pentru că nu există nicio rută DELETE.</span></li>
+    <li>Handler-ul de erori<span class="flow-note">Ajung aici erorile aruncate: JSON invalid → 400, orice altceva → <code>500 internal_error</code>, fără detalii interne.</span></li>
+  </ol>
+  <p>Exemple, verificate cu <code>curl</code> pe serverul reparat:</p>
+  <div class="table-wrap">
+    <table class="diag">
+      <thead><tr><th>Cerere</th><th>Unde se oprește</th><th>Răspuns</th></tr></thead>
+      <tbody>
+        <tr><td><code>GET /health</code></td><td>pasul 2</td><td class="num">200 {"status":"ok"}</td></tr>
+        <tr><td><code>GET /</code></td><td>pasul 3</td><td class="num">200 index.html</td></tr>
+        <tr><td><code>GET /api/meetings/m1</code></td><td>pasul 4, ruta <code>/:meetingId</code></td><td class="num">200 {"data":{…}}</td></tr>
+        <tr><td><code>DELETE /api/meetings/m1</code></td><td>pasul 5</td><td class="num">404 not_found</td></tr>
+        <tr><td><code>POST …/m3/accept</code> cu corp <code>{oops</code></td><td>pasul 1 → pasul 6</td><td class="num">400 invalid_json</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="sortare">Sortarea în JavaScript</h2>
+  <pre><code>lista.sort((a, b) =&gt; …);</code></pre>
+  <p><code>sort</code> primește o funcție de comparare (<em>comparator</em>), care primește două elemente și întoarce:</p>
+  <ul>
+    <li>un număr <strong>negativ</strong>: <code>a</code> vine înaintea lui <code>b</code>;</li>
+    <li>un număr <strong>pozitiv</strong>: <code>b</code> vine înaintea lui <code>a</code>;</li>
+    <li><strong>0</strong>: sunt egale, iar ordinea lor rămâne cum era.</li>
+  </ul>
+  <pre><code>(a, b) =&gt; a.title &lt; b.title ? -1 : a.title &gt; b.title ? 1 : 0   <span class="cm">// crescător după titlu</span></code></pre>
+  <p>Pentru ordinea descrescătoare înmulțești rezultatul cu <code>-1</code>: negativul devine pozitiv și invers, iar 0 rămâne 0.</p>
+  <p>Trei lucruri care contează în temă:</p>
+  <ol>
+    <li><strong><code>sort</code> modifică lista pe loc</strong>; nu face o copie. De aceea codul face întâi o copie cu <code>[...lista]</code>: datele din stocare nu trebuie să se schimbe când cineva cere o listă sortată. Am verificat: pe o listă înghețată cu <code>Object.freeze</code>, cum e cea din testul de regresie, <code>sort</code> aruncă <code>TypeError: Cannot assign to read only property '0'</code>.</li>
+    <li><strong><code>sort</code> e stabil</strong>: elementele egale (comparatorul dă 0) își păstrează ordinea dintre ele. Spec-ul cere ca titlurile egale să rămână în ordinea din stocare, <em>și</em> la asc, <em>și</em> la desc.</li>
+    <li><strong>Compararea textelor cu <code>&lt;</code></strong> merge pe codurile caracterelor, nu alfabetic ca în dicționar: toate literele mari vin înaintea celor mici. Am verificat: <code>"Zebra" &lt; "alpha"</code> e <code>true</code>. Pentru ordine de dicționar există <code>localeCompare</code>, dar spec-ul cere explicit „comparația șirurilor JavaScript”.</li>
+  </ol>
+
+  <h2 id="fetch">fetch, Promise și timeout</h2>
+  <p>Testele temei și orice client JavaScript folosesc <code>fetch</code>. Acesta întoarce un <strong>Promise</strong>: un rezultat care va veni mai târziu (explicat pe larg în <a href="https://s1lent1947.github.io/Facultate/tehnologii-web/tema4/#promise">tema 4</a>). Cu <code>await</code> aștepți rezultatul:</p>
+  <pre><code>const response = await fetch(url, { signal: AbortSignal.timeout(1000) });</code></pre>
+  <p><code>AbortSignal.timeout(1000)</code> spune: „dacă nu vine niciun răspuns în 1000 ms, renunță”. Atunci <code>fetch</code> aruncă o eroare cu numele <code>TimeoutError</code>.</p>
+  <div class="note">
+    <p class="note-title">Un timeout nu e o eroare HTTP</p>
+    <p>README-ul insistă pe asta: un <code>404</code> e un <strong>răspuns</strong> de la server („nu există”). Un timeout înseamnă că <strong>nu a venit niciun răspuns</strong>, iar clientul a renunțat să mai aștepte. Pe codul inițial, <code>curl --max-time 2</code> afișa <code>curl: (28) Operation timed out after 2002 milliseconds with 0 bytes received</code>. Serverul nu spusese nimic, nici măcar „eroare”.</p>
+  </div>
+
+  <!-- ===================================================== PARTEA 2 -->
+  <div class="part" id="partea-2">
+    <p class="part-num">Partea 2</p>
+    <p class="part-name">Tema 5, proiectul 3</p>
+    <p>Ai primit un API care pornește și răspunde, dar încalcă contractul în 4 locuri. Ai voie să modifici <strong>doar</strong> <code>student/src/meeting-router.js</code>.</p>
+  </div>
+
+  <h2 id="cerinta">Cerința pe scurt</h2>
+  <p>Tema e gata când:</p>
+  <ul class="checks">
+    <li>citirea unei întâlniri lipsă primește un răspuns (404), nu rămâne în așteptare;</li>
+    <li>acceptarea unei invitații deja acceptate întoarce o eroare de client (409), nu succes;</li>
+    <li>lista, citirea și acceptarea reușită folosesc toate forma <code>{ data }</code>;</li>
+    <li><code>order=asc</code> și <code>order=desc</code> produc ordinea cerută, fără să schimbe ordinea din stocare;</li>
+    <li>toate testele trec și doar <code>src/meeting-router.js</code> e modificat.</li>
+  </ul>
+  <p>Toate cinci sunt îndeplinite: <code>npm test</code> dă <code># pass 12</code> și <code># fail 0</code>, iar <code>git status</code> arată un singur fișier modificat.</p>
+
+  <h2 id="diagnostic">Diagnosticul</h2>
+  <p>README-ul cere un tabel cu cererea, ce trebuia să se întâmple, ce s-a întâmplat și codul responsabil. Coloana „Observat” e copiată din răspunsurile reale ale serverului inițial, obținute cu <code>curl -i</code>:</p>
+  <div class="table-wrap">
+    <table class="diag">
+      <thead><tr><th>Cerere</th><th>Așteptat (spec)</th><th>Observat (cod inițial)</th><th>Codul responsabil</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><code>GET /api/meetings/absent</code></td>
+          <td><code>404</code><br><code>{"error":{"code":"meeting_not_found",…}}</code></td>
+          <td>niciun răspuns<br><code>curl: (28) Operation timed out after 2002 milliseconds with 0 bytes received</code></td>
+          <td><code>router.get("/:meetingId")</code>: <code>if (meeting)</code> fără ramură pentru <code>null</code></td>
+        </tr>
+        <tr>
+          <td><code>POST /api/meetings/m2/accept</code></td>
+          <td><code>409</code><br><code>{"error":{"code":"already_accepted",…}}</code></td>
+          <td><code>200 OK</code><br><code>{"error":{"code":"already_accepted",…}}</code></td>
+          <td><code>router.post("/:meetingId/accept")</code>: <code>response.json(…)</code> fără <code>status()</code></td>
+        </tr>
+        <tr>
+          <td><code>GET /api/meetings/m1</code></td>
+          <td><code>200</code><br><code>{"data":{"id":"m1",…}}</code></td>
+          <td><code>200 OK</code><br><code>{"id":"m1","title":"Zebra planning","accepted":false}</code></td>
+          <td><code>router.get("/:meetingId")</code>: <code>response.json(meeting)</code></td>
+        </tr>
+        <tr>
+          <td><code>GET /api/meetings?sort=title&amp;order=desc</code></td>
+          <td><code>200</code>, ordinea m1, m3, m2<br>(Zebra, Middle, Alpha)</td>
+          <td><code>200 OK</code>, ordinea m2, m3, m1<br>(la fel ca la <code>asc</code>)</td>
+          <td><code>router.get("/")</code>: <code>const direction = 1</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Testele confirmă același lucru: pe codul inițial, <code>npm test</code> dădea <code># pass 8</code> și <code># fail 4</code>. Picau exact cele 4 teste din <code>objective.test.js</code>, câte unul pentru fiecare defect.</p>
+
+  <h2 id="solutie">Soluția</h2>
+  <p>Diferențele față de fișierul primit. Cu roșu e ce am scos, cu verde ce am pus:</p>
+  <pre><code><span class="del">-  router.get("/", (_request, response) =&gt; {</span>
+<span class="add">+  router.get("/", (request, response) =&gt; {</span>
+<span class="del">-    const { sort = "title", order = "asc" } = _request.query;</span>
+<span class="add">+    const { sort = "title", order = "asc" } = request.query;</span>
+     …
+<span class="del">-    const direction = 1;</span>
+<span class="add">+    const direction = order === "desc" ? -1 : 1;          <span class="cm">// defectul 4</span></span>
+
+   router.get("/:meetingId", (request, response) =&gt; {
+     const meeting = store.find(request.params.meetingId);
+<span class="del">-    if (meeting) {</span>
+<span class="del">-      return response.json(meeting);</span>
+<span class="del">-    }</span>
+<span class="add">+    if (!meeting) {                                       <span class="cm">// defectul 1</span></span>
+<span class="add">+      return response.status(404).json({</span>
+<span class="add">+        error: { code: "meeting_not_found", message: "Meeting not found" },</span>
+<span class="add">+      });</span>
+<span class="add">+    }</span>
+<span class="add">+    return response.json({ data: meeting });              <span class="cm">// defectul 3</span></span>
+   });
+
+   router.post("/:meetingId/accept", (request, response) =&gt; {
+     …
+     if (meeting.accepted) {
+<span class="del">-      return response.json({</span>
+<span class="add">+      return response.status(409).json({                  <span class="cm">// defectul 2</span></span>
+         error: { code: "already_accepted", message: "Invitation already accepted" },
+       });
+     }</code></pre>
+  <p>În total sunt 4 schimbări de logică. În listă am redenumit și parametrul <code>_request</code> în <code>request</code> (primele două perechi de rânduri): prin convenție, <code>_</code> la început înseamnă „parametru nefolosit”, dar aici e folosit (<code>_request.query</code>), deci numele era înșelător. Schimbarea nu modifică nimic din comportament. În fișier am adăugat și comentarii care explică fiecare reparație.</p>
+  <h3>Fișierul complet</h3>
+  <pre><code><span class="ln">1</span>import { Router } from "express";
+<span class="ln">2</span>
+<span class="ln">3</span>export function createMeetingRouter({ store }) {
+<span class="ln">4</span>  const router = Router();
+<span class="ln">5</span>
+<span class="ln">6</span>  // GET /api/meetings?sort=title&amp;order=asc|desc
+<span class="ln">7</span>  router.get("/", (request, response) =&gt; {
+<span class="ln">8</span>    const { sort = "title", order = "asc" } = request.query;
+<span class="ln">9</span>    // Valorile repetate (?order=asc&amp;order=desc) sau structurate (?sort[0]=title)
+<span class="ln">10</span>    // ajung aici ca array/obiect, deci nu sunt egale cu un string si sunt respinse.
+<span class="ln">11</span>    if (sort !== "title" || (order !== "asc" &amp;&amp; order !== "desc")) {
+<span class="ln">12</span>      return response.status(400).json({
+<span class="ln">13</span>        error: { code: "invalid_sort", message: "Use sort=title and order=asc or desc" },
+<span class="ln">14</span>      });
+<span class="ln">15</span>    }
+<span class="ln">16</span>    // Sortam o copie: colectia din stocare ramane in ordinea ei.
+<span class="ln">17</span>    const meetings = [...store.list()];
+<span class="ln">18</span>    // Defect 4: ordinea ceruta trebuie aplicata. -1 inverseaza comparatia pentru desc;
+<span class="ln">19</span>    // titlurile egale dau 0 in ambele directii, deci pastreaza ordinea stocata (sort e stabil).
+<span class="ln">20</span>    const direction = order === "desc" ? -1 : 1;
+<span class="ln">21</span>    meetings.sort((a, b) =&gt; direction * (a.title &lt; b.title ? -1 : a.title &gt; b.title ? 1 : 0));
+<span class="ln">22</span>    return response.json({ data: meetings });
+<span class="ln">23</span>  });
+<span class="ln">24</span>
+<span class="ln">25</span>  // GET /api/meetings/:meetingId
+<span class="ln">26</span>  router.get("/:meetingId", (request, response) =&gt; {
+<span class="ln">27</span>    const meeting = store.find(request.params.meetingId);
+<span class="ln">28</span>    // Defect 1: ramura pentru intalnirea lipsa trebuie sa trimita si ea un raspuns.
+<span class="ln">29</span>    if (!meeting) {
+<span class="ln">30</span>      return response.status(404).json({
+<span class="ln">31</span>        error: { code: "meeting_not_found", message: "Meeting not found" },
+<span class="ln">32</span>      });
+<span class="ln">33</span>    }
+<span class="ln">34</span>    // Defect 3: succesul foloseste aceeasi forma ca lista si acceptarea.
+<span class="ln">35</span>    return response.json({ data: meeting });
+<span class="ln">36</span>  });
+<span class="ln">37</span>
+<span class="ln">38</span>  // POST /api/meetings/:meetingId/accept
+<span class="ln">39</span>  router.post("/:meetingId/accept", (request, response) =&gt; {
+<span class="ln">40</span>    const meeting = store.find(request.params.meetingId);
+<span class="ln">41</span>    if (!meeting) {
+<span class="ln">42</span>      return response.status(404).json({
+<span class="ln">43</span>        error: { code: "meeting_not_found", message: "Meeting not found" },
+<span class="ln">44</span>      });
+<span class="ln">45</span>    }
+<span class="ln">46</span>    // Defect 2: un conflict este o eroare a clientului (4xx), nu un succes (200).
+<span class="ln">47</span>    if (meeting.accepted) {
+<span class="ln">48</span>      return response.status(409).json({
+<span class="ln">49</span>        error: { code: "already_accepted", message: "Invitation already accepted" },
+<span class="ln">50</span>      });
+<span class="ln">51</span>    }
+<span class="ln">52</span>    return response.json({ data: store.accept(meeting.id) });
+<span class="ln">53</span>  });
+<span class="ln">54</span>
+<span class="ln">55</span>  return router;
+<span class="ln">56</span>}</code></pre>
+
+  <h2 id="defecte">Cele 4 defecte, pe rând</h2>
+
+  <h3>Defectul 1: întâlnirea lipsă nu primea răspuns</h3>
+  <pre><code><span class="cm">// înainte</span>
+router.get("/:meetingId", (request, response) =&gt; {
+  const meeting = store.find(request.params.meetingId);   <span class="cm">// "absent" → null</span>
+  if (meeting) {                                          <span class="cm">// null e fals → sare peste</span>
+    return response.json(meeting);
+  }
+});                                                       <span class="cm">// funcția se termină. Nimeni nu răspunde.</span></code></pre>
+  <ul>
+    <li><strong>Ce se întâmpla:</strong> pentru un id inexistent, <code>store.find</code> întoarce <code>null</code>, <code>if</code>-ul e fals și funcția se termină fără să cheme <code>response.json</code> sau <code>next()</code>. Express nu răspunde în locul tău, așa că conexiunea rămâne deschisă, iar clientul așteaptă până renunță. Testul 12 din regresie verifică doar că serverul rămâne utilizabil după o astfel de cerere blocată.</li>
+    <li><strong>Reparația:</strong> o ramură explicită pentru <code>!meeting</code>, cu <code>404</code> și eroarea exactă din spec. Codul de 404 e identic cu cel din acceptare, deci clientul primește aceeași eroare la citire și la acceptare.</li>
+    <li><strong>Verificare:</strong> <code>curl.exe -i --max-time 2 http://127.0.0.1:3000/api/meetings/absent</code> → <code>HTTP/1.1 404 Not Found</code>, imediat.</li>
+  </ul>
+
+  <h3>Defectul 2: conflictul era raportat ca succes</h3>
+  <ul>
+    <li><strong>Ce se întâmpla:</strong> <code>response.json(…)</code> fără <code>status()</code> trimite 200. Corpul spunea „eroare”, statusul spunea „succes”.</li>
+    <li><strong>Reparația:</strong> <code>response.status(409)</code>. Ordinea verificărilor rămâne: întâi „există?” (404), apoi „e deja acceptată?” (409), abia apoi acceptarea. Datele nu se modifică pe ramura de conflict, pentru că <code>store.accept</code> nu mai e apelat.</li>
+    <li><strong>Verificare:</strong> <code>curl.exe -i -X POST http://127.0.0.1:3000/api/meetings/m2/accept</code> → <code>HTTP/1.1 409 Conflict</code>.</li>
+  </ul>
+
+  <h3>Defectul 3: citirea nu folosea forma { data }</h3>
+  <ul>
+    <li><strong>Ce se întâmpla:</strong> lista răspundea <code>{"data":[…]}</code>, acceptarea <code>{"data":{…}}</code>, dar citirea răspundea direct <code>{"id":"m1",…}</code>. Un client care citește mereu <code>body.data</code> primea <code>undefined</code>.</li>
+    <li><strong>Reparația:</strong> <code>response.json({ data: meeting })</code>.</li>
+    <li><strong>Verificare:</strong> <code>curl.exe -i http://127.0.0.1:3000/api/meetings/m1</code> → <code>{"data":{"id":"m1","title":"Zebra planning","accepted":false}}</code>. Testul de obiectiv verifică literal că singura cheie a răspunsului e <code>data</code>: <code>Object.keys(body)</code> trebuie să fie <code>["data"]</code>.</li>
+  </ul>
+
+  <h3>Defectul 4: order=desc era ignorat</h3>
+  <ul>
+    <li><strong>Ce se întâmpla:</strong> codul citea și valida <code>order</code>, dar apoi folosea <code>const direction = 1</code>, adică mereu crescător. <code>order=desc</code> trecea de validare și nu schimba nimic.</li>
+    <li><strong>Reparația:</strong> <code>const direction = order === "desc" ? -1 : 1</code>. Comparatorul e înmulțit cu <code>direction</code>, deci la desc fiecare comparație se inversează. Titlurile egale dau tot 0, deci rămân în ordinea din stocare datorită sortării stabile.</li>
+    <li><strong>Verificare:</strong> <code>curl.exe "http://127.0.0.1:3000/api/meetings?sort=title&amp;order=desc"</code> → m1 (Zebra), m3 (Middle), m2 (Alpha). Ghilimelele sunt necesare din cauza lui <code>&amp;</code>.</li>
+  </ul>
+
+  <h2 id="explica">Ce explici la final</h2>
+  <p>README-ul cere patru explicații. Iată răspunsurile, pe scurt, ca să le poți spune cu cuvintele tale.</p>
+
+  <h3>1. Urmărește ramura întâlnirii lipsă</h3>
+  <p><code>GET /api/meetings/absent</code> trece prin <code>express.json()</code> (nu are corp), nu e <code>/health</code>, nu există fișierul <code>public/api/meetings/absent</code>, deci ajunge la router. Restul căii, <code>/absent</code>, se potrivește cu <code>/:meetingId</code>, deci <code>meetingId = "absent"</code>. <code>store.find("absent")</code> întoarce <code>null</code>. Pe codul inițial, <code>if (meeting)</code> era fals și funcția se termina fără răspuns și fără <code>next()</code>, iar cererea rămânea agățată până la timeout-ul clientului. Acum ramura <code>if (!meeting)</code> trimite <code>404 meeting_not_found</code>.</p>
+
+  <h3>2. De ce un corp de eroare cu status de succes induce în eroare</h3>
+  <p>Clienții decid după status înainte să citească corpul: <code>fetch</code> pune <code>response.ok = true</code> pentru 2xx, Postman și testele verifică statusul, iar logurile și monitorizarea numără un 200 ca reușită. Un 200 cu <code>{"error":…}</code> trimite clientul pe ramura de succes, unde caută <code>body.data</code>, care nu există. Utilizatorul poate vedea „acceptat” pentru o operație care n-a făcut nimic. <code>409 Conflict</code> spune corect: „cererea e validă, dar starea resursei n-o permite”.</p>
+
+  <h3>3. Ce formă de răspuns așteaptă apelanții</h3>
+  <p>La succes, un obiect cu o singură cheie, <code>data</code>: o listă pentru colecție, un obiect pentru o întâlnire. La eroare, <code>{ error: { code, message } }</code>: <code>code</code> e stabil, pentru programe, iar <code>message</code> e text, pentru oameni. Toate răspunsurile JSON au <code>Content-Type: application/json</code>. Cu o formă constantă, clientul poate trata toate cererile cu o singură funcție.</p>
+
+  <h3>4. Unde schimbă query-ul reprezentarea întoarsă</h3>
+  <p>Doar în handler-ul listei:</p>
+  <ol>
+    <li><code>const { sort = "title", order = "asc" } = request.query</code> citește parametrii și pune valori implicite;</li>
+    <li><code>if</code>-ul respinge cu 400 orice altceva decât <code>sort=title</code> și <code>order=asc</code>/<code>desc</code>, <strong>înainte</strong> să se apeleze stocarea;</li>
+    <li><code>direction</code> se alege din <code>order</code>;</li>
+    <li><code>meetings.sort(…)</code> sortează <strong>o copie</strong> (<code>[...store.list()]</code>), care e trimisă în <code>data</code>.</li>
+  </ol>
+  <p>Datele stocate rămân neschimbate. Query-ul schimbă doar <strong>reprezentarea</strong>: modul în care datele sunt arătate în acest răspuns. Aceeași resursă, două reprezentări diferite.</p>
+
+  <h2 id="alternative">Variante care par corecte, dar pică</h2>
+  <p>Le-am încercat pe fiecare într-o copie a proiectului și am rulat testele:</p>
+  <div class="table-wrap">
+    <table class="diag">
+      <thead><tr><th>Varianta</th><th>Ce se întâmplă</th><th>Test picat</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Sortezi mereu crescător, apoi <code>if (order === "desc") meetings.reverse()</code></td>
+          <td>Inversează și titlurile egale: <code>b, a</code> devine <code>a, b</code>. Spec-ul cere ca ele să păstreze ordinea din stocare.</td>
+          <td>regresie 9</td>
+        </tr>
+        <tr>
+          <td><code>const meetings = store.list()</code>, fără copie</td>
+          <td>Sortezi direct lista primită de la stocare. Pe lista înghețată din test, <code>sort</code> aruncă <code>TypeError</code>, iar răspunsul devine 500.</td>
+          <td>regresie 9</td>
+        </tr>
+        <tr>
+          <td>Pentru întâlnirea lipsă: <code>if (!meeting) return next()</code></td>
+          <td>Cererea ajunge la handler-ul general de 404, care răspunde <code>{"error":{"code":"not_found","message":"Resource not found"}}</code>. Status corect, dar codul de eroare nu e cel din spec.</td>
+          <td>obiectiv 1</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="fisiere">Fișierele proiectului</h2>
+  <pre><code>student/
+├── package.json            <span class="cm"># scripturile npm și dependența express 5.1.0</span>
+├── package-lock.json       <span class="cm"># versiunile exacte ale tuturor pachetelor</span>
+├── public/index.html       <span class="cm"># pagina de la /, cu lista cererilor de inspectat</span>
+├── src/
+│   ├── server.js           <span class="cm"># pornește serverul HTTP</span>
+│   ├── app.js              <span class="cm"># aplicația Express: middleware-uri, 404, erori</span>
+│   ├── meeting-router.js   <span class="cm"># cele 3 rute ale întâlnirilor ← SINGURUL modificat</span>
+│   └── meeting-store.js    <span class="cm"># datele, în memorie</span>
+└── tests/
+    ├── helpers.js          <span class="cm"># pornește un server de test și face cereri cu timeout</span>
+    ├── baseline.test.js    <span class="cm"># 3 teste: infrastructura merge</span>
+    ├── objective.test.js   <span class="cm"># 4 teste: câte unul pe defect</span>
+    └── regression.test.js  <span class="cm"># 5 teste: ce nu trebuie stricat</span></code></pre>
+
+  <h3>package.json</h3>
+  <pre><code>{
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/*.test.js",
+    "test:baseline": "node --test tests/baseline.test.js",
+    "test:objective": "node --test tests/objective.test.js",
+    "test:regression": "node --test tests/regression.test.js"
+  },
+  "engines": { "node": "&gt;=20" },
+  "dependencies": { "express": "5.1.0" }
+}</code></pre>
+  <p>Spre deosebire de tema 4, aici există o dependență: <code>express</code>, fixată la exact 5.1.0. De aceea trebuie rulat <code>npm ci</code> înainte de orice: descarcă Express și pachetele de care depinde în <code>node_modules/</code>. <code>npm ci</code> instalează exact versiunile din <code>package-lock.json</code>; <code>npm install</code> poate să le actualizeze.</p>
+
+  <h3>src/app.js, rând cu rând</h3>
+  <pre><code>import express from "express";
+import { fileURLToPath } from "node:url";
+import { createMeetingRouter } from "./meeting-router.js";
+import { createMeetingStore } from "./meeting-store.js";
+
+const publicDirectory = fileURLToPath(new URL("../public/", import.meta.url));
+
+export function createApp({ store = createMeetingStore() } = {}) {
+  const app = express();
+  app.set("query parser", "extended");
+  app.use(express.json());
+  app.get("/health", (_request, response) =&gt; response.json({ status: "ok" }));
+  app.use(express.static(publicDirectory));
+  app.use("/api/meetings", createMeetingRouter({ store }));
+  app.use((_request, response) =&gt; {
+    response.status(404).json({ error: { code: "not_found", message: "Resource not found" } });
+  });
+  app.use((error, _request, response, next) =&gt; {
+    if (response.headersSent) return next(error);
+    if (error.type === "entity.parse.failed") {
+      return response.status(400).json({ error: { code: "invalid_json", message: "Invalid JSON" } });
+    }
+    return response.status(500).json({ error: { code: "internal_error", message: "Internal server error" } });
+  });
+  return app;
+}</code></pre>
+  <dl class="lines">
+    <dt>Rândurile 1–4 · import</dt>
+    <dd>Aduce Express, o funcție din Node care transformă un URL <code>file://</code> în cale de disc, și cele două fișiere ale proiectului.</dd>
+    <dt>Rândul 6 · publicDirectory</dt>
+    <dd>Calea completă către <code>public/</code>, calculată de la locul fișierului (<code>import.meta.url</code>), nu de la folderul din care pornești comanda.</dd>
+    <dt>Rândul 8 · createApp({ store = createMeetingStore() } = {})</dt>
+    <dd>Funcția creează aplicația și primește opțional o stocare. Fără argument, folosește stocarea reală. Testele trimit stocări false (care aruncă erori sau au date anume), ca să verifice routerul fără să atingă datele reale. Tehnica se numește <em>dependency injection</em>: routerul primește stocarea din afară, nu și-o creează singur.</dd>
+    <dt>Rândul 10 · app.set("query parser", "extended")</dt>
+    <dd>Folosește parserul de query care transformă <code>sort[0]=title</code> în listă (vezi <a href="#params">tabelul</a>). Fără el, <code>sort[0]=title</code> ar ajunge sub numele <code>"sort[0]"</code>, <code>sort</code> ar lua valoarea implicită <code>"title"</code> și cererea ar trece de validare.</dd>
+    <dt>Rândul 11 · app.use(express.json())</dt>
+    <dd>Citește corpul cererilor cu <code>Content-Type: application/json</code> în <code>request.body</code>. Rutele din temă nu folosesc corpul, dar un JSON stricat tot produce eroarea <code>entity.parse.failed</code>.</dd>
+    <dt>Rândul 12 · GET /health</dt>
+    <dd>Verificare rapidă că serverul merge. Parametrul e numit <code>_request</code> pentru că nu e folosit.</dd>
+    <dt>Rândul 13 · express.static</dt>
+    <dd>Trimite fișierele din <code>public/</code>. Pentru <code>/</code> trimite <code>index.html</code>.</dd>
+    <dt>Rândul 14 · app.use("/api/meetings", …)</dt>
+    <dd>Montează routerul sub prefixul <code>/api/meetings</code> și îi dă stocarea.</dd>
+    <dt>Rândurile 15–17 · 404 general</dt>
+    <dd>Un middleware fără cale, pus după toate rutele. Ajung aici doar cererile la care n-a răspuns nimeni.</dd>
+    <dt>Rândurile 18–24 · handler-ul de erori</dt>
+    <dd>Are 4 parametri, deci e handler de erori. <code>headersSent</code>: dacă răspunsul a început deja, nu se mai poate trimite altul, deci eroarea merge mai departe, la Express. JSON invalid → 400. Orice altă eroare → 500 cu un mesaj generic. Testul de regresie 11 verifică că textul erorii interne (<code>"private database detail"</code>) nu ajunge la client.</dd>
+  </dl>
+
+  <h3>src/meeting-store.js</h3>
+  <pre><code>const seed = [
+  { id: "m1", title: "Zebra planning", accepted: false },
+  { id: "m2", title: "Alpha review", accepted: true },
+  { id: "m3", title: "Middle workshop", accepted: false },
+];
+
+export function createMeetingStore() {
+  const meetings = seed.map((meeting) =&gt; ({ ...meeting }));
+  return {
+    list: () =&gt; meetings.map((meeting) =&gt; ({ ...meeting })),
+    find: (id) =&gt; {
+      const meeting = meetings.find((item) =&gt; item.id === id);
+      return meeting ? { ...meeting } : null;
+    },
+    accept: (id) =&gt; {
+      const meeting = meetings.find((item) =&gt; item.id === id);
+      if (!meeting) throw new Error("Store accept requires an existing meeting");
+      meeting.accepted = true;
+      return { ...meeting };
+    },
+  };
+}</code></pre>
+  <ul>
+    <li><code>seed</code> sunt datele de pornire. <code>createMeetingStore</code> le copiază, deci fiecare stocare nouă, adică fiecare pornire de server, începe de la zero.</li>
+    <li><code>{ ...meeting }</code> (<em>spread</em>) face o copie a obiectului. Toate funcțiile întorc copii, deci cine le primește nu poate modifica datele stocate din greșeală. Testul baseline 2 verifică asta.</li>
+    <li><code>list()</code> întoarce toate întâlnirile în ordinea în care au fost adăugate: m1, m2, m3.</li>
+    <li><code>find(id)</code> întoarce întâlnirea sau <code>null</code>.</li>
+    <li><code>accept(id)</code> e singura care modifică datele. Dacă id-ul nu există, aruncă o eroare. De aceea routerul verifică întâi existența și abia apoi apelează <code>accept</code>.</li>
+  </ul>
+
+  <h3>src/server.js</h3>
+  <pre><code>import { createServer } from "node:http";
+import { createApp } from "./app.js";
+
+export async function listen(server, port = 0) {
+  await new Promise((resolve, reject) =&gt; {
+    server.once("error", reject);
+    server.listen(port, "127.0.0.1", resolve);
+  });
+  return `http://127.0.0.1:${server.address().port}`;
+}
+
+if (process.argv[1] === new URL(import.meta.url).pathname) {
+  const server = createServer(createApp());
+  console.log(`API pentru întâlniri: ${await listen(server, Number(process.env.PORT ?? 0))}`);
+}</code></pre>
+  <ul>
+    <li><code>listen</code> e aceeași funcție ca în tema 4: pornește serverul pe <code>127.0.0.1</code> și întoarce adresa. Portul <code>0</code> înseamnă „orice port liber”.</li>
+    <li><code>createServer(createApp())</code>: aplicația Express e o funcție de tip <code>(request, response)</code>, deci se poate da direct serverului HTTP din Node.</li>
+    <li>Condiția <code>if</code> de la final are aceeași problemă ca în tema 4: pe Windows e falsă, deci <code>npm start</code> nu pornește nimic. Vezi <a href="#rulare">Rulare</a>.</li>
+  </ul>
+
+  <h3>public/index.html</h3>
+  <p>O pagină simplă, servită la <code>/</code>, cu cele trei cereri de inspectat. Nu are CSS sau JavaScript. Testul baseline 1 verifică doar că există și conține textul „Meeting API”.</p>
+
+  <h2 id="teste">Testele</h2>
+  <h3>tests/helpers.js</h3>
+  <pre><code>export async function withApi(run, options = {}) {
+  const server = createServer(createApp(options));
+  const baseUrl = await listen(server);
+  try {
+    await run(baseUrl);
+  } finally {
+    const closed = new Promise((resolve) =&gt; server.close(resolve));
+    server.closeAllConnections();
+    await closed;
+  }
+}
+
+export function request(baseUrl, path, options = {}) {
+  return fetch(`${baseUrl}${path}`, { ...options, signal: AbortSignal.timeout(1000) });
+}</code></pre>
+  <ul>
+    <li><code>withApi</code> pornește un server nou, pe un port liber, pentru fiecare test, cu o stocare proaspătă sau cu cea primită în <code>options</code>. Rulează testul, iar în <code>finally</code> oprește serverul chiar dacă testul a picat.</li>
+    <li><code>closeAllConnections()</code> închide forțat și cererile agățate. Fără el, testul pentru defectul 1 ar bloca toată suita, pentru că <code>server.close</code> așteaptă să se termine toate conexiunile.</li>
+    <li><code>request</code> e un <code>fetch</code> cu timeout de 1 secundă.</li>
+  </ul>
+  <p>Testele își pornesc singure serverul, deci <strong>nu</strong> trebuie să ai serverul pornit ca să rulezi <code>npm test</code>.</p>
+
+  <h3>baseline.test.js: 3 teste, trec de la început</h3>
+  <ol>
+    <li><code>/health</code> răspunde <code>{status:"ok"}</code>, iar <code>/</code> trimite pagina.</li>
+    <li>Stocarea întoarce copii, iar o stocare nouă pornește de la zero.</li>
+    <li>Citirea lui m1 dă 200 cu JSON, iar acceptarea lui m1 dă 200 cu <code>data.accepted === true</code>.</li>
+  </ol>
+
+  <h3>objective.test.js: 4 teste, câte unul pe defect</h3>
+  <ol>
+    <li><code>/api/meetings/absent</code> răspunde în sub 1 secundă cu 404 și eroarea exactă. Dacă <code>fetch</code> expiră, testul pică cu mesajul „Citirea lipsă nu a răspuns în 1000 ms”.</li>
+    <li>Acceptarea lui m2 dă un status 4xx, exact 409, cu <code>already_accepted</code>. <code>Math.floor(status / 100)</code> extrage clasa: 409 → 4.</li>
+    <li>Lista, citirea și acceptarea au JSON cu o singură cheie: <code>Object.keys(body)</code> e <code>["data"]</code>.</li>
+    <li>Fără query și cu <code>asc</code>: m2, m3, m1. Cu <code>desc</code>: m1, m3, m2.</li>
+  </ol>
+
+  <h3>regression.test.js: 5 teste, protejează restul</h3>
+  <ol>
+    <li><strong>Validarea vine înaintea stocării.</strong> Testul dă o stocare al cărei <code>list()</code> aruncă o eroare. Dacă un query invalid ar ajunge la stocare, răspunsul ar fi 500 în loc de 400.</li>
+    <li><strong>Ordinea stocată și titlurile egale rămân neatinse.</strong> Stocarea falsă are două titluri <code>"Same"</code>, în ordinea <code>b, a</code>, într-o listă înghețată. La asc și la desc, cele două trebuie să rămână <code>b, a</code>.</li>
+    <li><strong>Acceptarea unei întâlniri lipsă</strong> dă 404, o rută necunoscută dă 404, iar un conflict nu modifică datele.</li>
+    <li><strong>Erorile interne nu ajung la client.</strong> Stocarea aruncă <code>"private database detail"</code>, iar răspunsul trebuie să fie exact 500 cu <code>internal_error</code>.</li>
+    <li><strong>Serverul merge și după o cerere agățată.</strong> Trece și pe codul inițial: dacă cererea expiră, testul acceptă <code>TimeoutError</code> și verifică doar că <code>/health</code> mai răspunde.</li>
+  </ol>
+
+  <h2 id="rulare">Rulare pe Windows</h2>
+  <p>Toate comenzile se rulează din folderul <code>student</code>: în VS Code, click dreapta pe el → <strong>Open in Integrated Terminal</strong>.</p>
+  <h3>1. Instalează dependențele (o singură dată)</h3>
+  <pre><code>npm ci</code></pre>
+  <p>Dacă apare eroarea cu <code>npm.ps1</code>, scrie <code>npm.cmd ci</code>. La final, npm poate afișa un avertisment despre vulnerabilități în pachetele lui Express. <strong>Nu</strong> rula <code>npm audit fix</code>: ar modifica <code>package-lock.json</code>, iar tema interzice schimbarea dependențelor. Serverul ascultă doar pe <code>127.0.0.1</code>, deci nu e accesibil din afara calculatorului tău.</p>
+
+  <h3>2. Rulează testele</h3>
+  <pre><code>npm test</code></pre>
+  <p>Trebuie să vezi <code># pass 12</code> și <code># fail 0</code>. Pe grupe: <code>npm run test:baseline</code>, <code>npm run test:objective</code>, <code>npm run test:regression</code>.</p>
+
+  <h3>3. Pornește serverul</h3>
+  <p><code>npm start</code> nu pornește nimic pe Windows (vezi <a href="#bugs">problemele</a>). Folosește comanda de mai jos, care e diferită de cea de la tema 4:</p>
+  <pre><code>node --input-type=module -e "import{createServer}from'node:http';import{createApp}from'./src/app.js';import{listen}from'./src/server.js';console.log(await listen(createServer(createApp()),3000))"</code></pre>
+  <p>Trebuie să apară <code>http://127.0.0.1:3000</code>. Lasă terminalul deschis și oprește serverul cu <kbd>Ctrl</kbd>+<kbd>C</kbd>. Repornirea readuce datele la starea inițială.</p>
+
+  <h3>4. Verifică endpoint-urile</h3>
+  <p>Cererile GET le poți deschide direct în browser, iar Chrome afișează JSON-ul:</p>
+  <ul>
+    <li><a href="http://127.0.0.1:3000/api/meetings">http://127.0.0.1:3000/api/meetings</a></li>
+    <li><a href="http://127.0.0.1:3000/api/meetings?sort=title&amp;order=desc">http://127.0.0.1:3000/api/meetings?sort=title&amp;order=desc</a></li>
+    <li><a href="http://127.0.0.1:3000/api/meetings/m1">http://127.0.0.1:3000/api/meetings/m1</a></li>
+    <li><a href="http://127.0.0.1:3000/api/meetings/absent">http://127.0.0.1:3000/api/meetings/absent</a></li>
+  </ul>
+  <p>Un POST nu se poate trimite din bara de adrese. Pentru el folosești Postman (<a href="#postman">Partea 3</a>) sau <code>curl</code>, într-un al doilea terminal. În PowerShell scrie <code>curl.exe</code>, nu <code>curl</code>: în Windows PowerShell, <code>curl</code> e un alias pentru altă comandă, <code>Invoke-WebRequest</code>, cu alte opțiuni.</p>
+  <pre><code>curl.exe -i --max-time 2 http://127.0.0.1:3000/api/meetings/absent
+curl.exe -i -X POST http://127.0.0.1:3000/api/meetings/m2/accept
+curl.exe -i http://127.0.0.1:3000/api/meetings/m1
+curl.exe -i "http://127.0.0.1:3000/api/meetings?sort=title&amp;order=desc"</code></pre>
+  <ul>
+    <li><code>-i</code> afișează și statusul și antetele, nu doar corpul.</li>
+    <li><code>-X POST</code> alege metoda. Implicit e GET.</li>
+    <li><code>--max-time 2</code> renunță după 2 secunde, util pe codul inițial, unde prima cerere rămânea agățată.</li>
+  </ul>
+
+  <h2 id="bugs">Probleme în codul primit</h2>
+  <p>Problemele de mai jos nu fac parte din cele 4 defecte și nu trebuie reparate, pentru că ai voie să modifici doar routerul.</p>
+  <h3>1. npm start nu face nimic pe Windows</h3>
+  <p>Aceeași condiție ca la tema 4: <code>process.argv[1] === new URL(import.meta.url).pathname</code> compară <code>C:\Users\…\server.js</code> cu <code>/C:/Users/…/server.js</code>. Cele două nu sunt egale, deci serverul nu pornește și nu apare nicio eroare. La fel se întâmplă în orice cale cu spații. Soluția e comanda <code>node --input-type=module -e …</code> de mai sus.</p>
+  <h3>2. Avertismente de securitate la npm ci</h3>
+  <p><code>npm audit</code> raportează vulnerabilități în <code>body-parser</code>, <code>proxy-addr</code> și <code>qs</code>, pachete aduse de Express 5.1.0. Pentru un proiect care rulează doar pe calculatorul tău nu e o problemă, iar actualizarea lor ar însemna modificarea dependențelor, ceea ce tema interzice.</p>
+
+  <!-- ===================================================== PARTEA 3 -->
+  <div class="part" id="partea-3">
+    <p class="part-num">Partea 3</p>
+    <p class="part-name">Postman</p>
+    <p>La tema 4, Postman putea verifica doar fișierele trimise de server. Aici chiar își are rostul: testezi un API adevărat, cu toate metodele, statusurile și formele de răspuns.</p>
+  </div>
+
+  <h2 id="postman">Colecția pentru tema 5</h2>
+  <ol>
+    <li><strong>Pornește serverul pe portul 3000</strong>, cu comanda de la <a href="#rulare">Rulare</a>.</li>
+    <li><strong>Importă colecția</strong>: în Postman, <em>Import</em> și trage fișierul <a href="t5-p3-meeting-api.postman_collection.json" download><code>t5-p3-meeting-api.postman_collection.json</code></a> (click pe el ca să-l descarci).</li>
+    <li><strong>Verifică <code>baseUrl</code></strong>: click pe colecție → <em>Variables</em> → <code>http://127.0.0.1:3000</code>.</li>
+    <li><strong>Rulează-o</strong>: <em>⋯</em> lângă colecție → <em>Run collection</em> → <em>Run</em>. Pe codul reparat trebuie să vezi toate testele cu verde.</li>
+    <li><strong>Repornește serverul</strong> (<kbd>Ctrl</kbd>+<kbd>C</kbd> și comanda din nou) înainte de o nouă rulare. Cererea 3.2 acceptă m1, deci a doua oară primește 409 și pică. Am verificat: fără repornire pică exact cele 2 teste ale cererii 3.2.</li>
+  </ol>
+
+  <h3>Ce conține</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Grup</th><th>Cereri</th><th>Ce verifică</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td><code>GET /health</code></td><td>serverul merge</td></tr>
+        <tr><td>1. Lista</td><td>7 cereri</td><td>implicit, asc, desc <span class="tag bad">defectul 4</span>, plus 4 query-uri invalide → 400</td></tr>
+        <tr><td>2. Citire</td><td>m1, absent</td><td><code>{ data }</code> <span class="tag bad">defectul 3</span>, 404 fără blocare <span class="tag bad">defectul 1</span></td></tr>
+        <tr><td>3. Acceptare</td><td>5 cereri</td><td>m2 → 409 <span class="tag bad">defectul 2</span>, m1 → 200, m1 din nou → 409, m1 citit → <code>accepted: true</code>, absent → 404</td></tr>
+        <tr><td>4. Erori generale</td><td>3 cereri</td><td>DELETE fără rută → 404, JSON invalid → 400, rută necunoscută → 404</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Rezultatele</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Cod</th><th>Cereri</th><th>Verificări</th></tr></thead>
+      <tbody>
+        <tr><td>reparat, server proaspăt</td><td class="num">18/18</td><td class="num"><span class="tag ok">72/72</span></td></tr>
+        <tr><td>inițial (nereparat)</td><td class="num">17/18 (2.2 expiră)</td><td class="num"><span class="tag bad">58/72</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Am rulat colecția cu Newman, varianta din terminal a lui Postman, pe ambele variante de cod.</p>
+  <div class="note warn">
+    <p class="note-title">Pe codul inițial, setează un timeout</p>
+    <p>Postman așteaptă implicit la nesfârșit, deci cererea 2.2 ar rămâne la „Sending request…”. Pune <em>Settings</em> (rotița din dreapta sus) → <em>General</em> → <em>Request timeout</em> → <code>2000</code> ms. Atunci 2.2 va arăta o eroare de timeout, nu un status, ceea ce confirmă defectul 1.</p>
+  </div>
+
+  <h3>Path Variables: :meetingId în Postman</h3>
+  <p>Cererile de citire și acceptare au URL-ul <code>{{baseUrl}}/api/meetings/:meetingId</code>, la fel ca ruta din Express. Postman recunoaște <code>:meetingId</code> ca variabilă de cale. Valoarea ei se schimbă în tab-ul <strong>Params</strong> → <strong>Path Variables</strong>. Încearcă pe 2.1 să pui <code>m3</code> și apasă <em>Send</em>.</p>
+
+  <h2 id="postman-manual">Cereri făcute de mână</h2>
+  <h3>Lista sortată descrescător</h3>
+  <ol>
+    <li><kbd>Ctrl</kbd>+<kbd>N</kbd> → <strong>HTTP</strong>. Metoda: <strong>GET</strong>.</li>
+    <li>URL: <code>http://127.0.0.1:3000/api/meetings</code></li>
+    <li>Tab-ul <strong>Params</strong>: adaugă <code>sort</code> = <code>title</code> și <code>order</code> = <code>desc</code>. Postman le adaugă singur în URL.</li>
+    <li><strong>Send</strong> → <code>200 OK</code>, iar primul element e <code>"Zebra planning"</code>.</li>
+    <li>Schimbă <code>desc</code> în <code>random</code> → <code>400 Bad Request</code>, <code>invalid_sort</code>.</li>
+  </ol>
+  <h3>Acceptarea unei invitații</h3>
+  <ol>
+    <li>Metoda: <strong>POST</strong>. URL: <code>http://127.0.0.1:3000/api/meetings/m1/accept</code>. Nu trebuie niciun corp.</li>
+    <li><strong>Send</strong> → <code>200 OK</code>, <code>{"data":{"id":"m1",…,"accepted":true}}</code>.</li>
+    <li><strong>Send</strong> din nou → <code>409 Conflict</code>, pentru că acum m1 e deja acceptată.</li>
+  </ol>
+  <h3>JSON invalid</h3>
+  <ol>
+    <li>Pe aceeași cerere POST, tab-ul <strong>Body</strong> → <strong>raw</strong> → <strong>JSON</strong>.</li>
+    <li>Scrie <code>{ oops</code> și apasă <strong>Send</strong> → <code>400 Bad Request</code>, <code>invalid_json</code>. Răspunsul vine din handler-ul de erori din <code>app.js</code>, înainte să se ajungă la router.</li>
+  </ol>
+  <p>Ca să vezi și antetele, deschide tab-ul <strong>Headers</strong> din răspuns: <code>Content-Type: application/json; charset=utf-8</code>.</p>
+
+  <h2 id="postman-teste">Testul de contract</h2>
+  <p>Pe lângă testele fiecărei cereri, colecția are un script pus pe <strong>colecție</strong>, nu pe o cerere: click pe colecție → <em>Scripts</em> → <em>Post-response</em>. El rulează după <strong>fiecare</strong> cerere și verifică forma contractului:</p>
+  <pre><code>if (pm.request.url.getPath().startsWith("/api")) {
+  pm.test("[contract] Content-Type este application/json", () =&gt; {
+    pm.expect(pm.response.headers.get("Content-Type")).to.include("application/json");
+  });
+  pm.test("[contract] Forma { data } la succes sau { error: { code, message } } la eroare", () =&gt; {
+    const body = pm.response.json();
+    if (pm.response.code &lt; 400) {
+      pm.expect(Object.keys(body)).to.eql(["data"]);
+    } else {
+      pm.expect(Object.keys(body)).to.eql(["error"]);
+      pm.expect(body.error).to.have.all.keys("code", "message");
+    }
+  });
+}</code></pre>
+  <ul>
+    <li><code>pm.request.url.getPath()</code> e calea cererii. Scriptul se aplică doar pe <code>/api</code>, pentru că <code>/health</code> are altă formă.</li>
+    <li><code>pm.response.code</code> e statusul ca număr.</li>
+    <li><code>to.have.all.keys("code", "message")</code>: obiectul are exact cheile astea, nici mai multe, nici mai puține.</li>
+  </ul>
+  <p>Pe codul inițial, acest test prinde singur defectele 2 și 3, chiar fără testele specifice: 200 cu <code>error</code> și 200 fără <code>data</code>.</p>
+  <p>Exemplu de test pe o cerere, din 3.1:</p>
+  <pre><code>pm.test("Status din clasa 4xx (eroare a clientului)", () =&gt; pm.expect(pm.response.code).to.be.within(400, 499));
+pm.test("Status 409 Conflict", () =&gt; pm.response.to.have.status(409));
+pm.test("Cod de eroare already_accepted", () =&gt; pm.expect(pm.response.json().error.code).to.eql("already_accepted"));</code></pre>
+  <p>Din terminal: <code>npx newman run t5-p3-meeting-api.postman_collection.json --timeout-request 2000</code>.</p>
+
+  <!-- ===================================================== GLOSAR -->
+  <h2 id="glosar">Glosar de termeni</h2>
+  <dl class="glosar">
+    <dt>API</dt><dd>Server care răspunde cu date (JSON) pentru alte programe, nu cu pagini pentru oameni.</dd>
+    <dt>Client</dt><dd>Programul care trimite cererea: browser, Postman, <code>curl</code>, testele, o aplicație.</dd>
+    <dt>Comparator</dt><dd>Funcția dată lui <code>sort</code>: negativ = <code>a</code> înainte, pozitiv = <code>b</code> înainte, 0 = egale.</dd>
+    <dt>Contract</dt><dd>Regulile fixe ale unui API: ce statusuri, ce formă de JSON, ce coduri de eroare.</dd>
+    <dt>Dependency injection</dt><dd>Dai unei componente lucrurile de care are nevoie din afară, ca <code>createApp({ store })</code>, ca s-o poți testa cu variante false.</dd>
+    <dt>Endpoint</dt><dd>O combinație metodă + cale: <code>POST /api/meetings/:meetingId/accept</code>.</dd>
+    <dt>Envelope</dt><dd>Forma exterioară fixă a răspunsului: <code>{ data }</code> sau <code>{ error }</code>.</dd>
+    <dt>Express</dt><dd>Biblioteca Node.js pentru servere web folosită în temă (versiunea 5.1.0).</dd>
+    <dt>Handler</dt><dd>Funcția care răspunde la o rută: <code>(request, response) =&gt; { … }</code>.</dd>
+    <dt>Idempotent</dt><dd>O operație care, repetată, are același efect ca făcută o dată. GET e idempotent; acceptarea nu e (a doua oară dă 409).</dd>
+    <dt>In-memory</dt><dd>Date ținute în memoria programului: dispar la repornire.</dd>
+    <dt>Middleware</dt><dd>Funcție prin care trece cererea înainte de rute; răspunde sau cheamă <code>next()</code>.</dd>
+    <dt>next()</dt><dd>Predă cererea următorului middleware sau rute. Cu o eroare, <code>next(error)</code>, sare la handler-ul de erori.</dd>
+    <dt>npm ci</dt><dd>Instalează exact versiunile din <code>package-lock.json</code>.</dd>
+    <dt>Parametru de cale</dt><dd>Partea variabilă a căii: <code>:meetingId</code> → <code>request.params.meetingId</code>.</dd>
+    <dt>Query</dt><dd>Parametrii de după <code>?</code>: <code>request.query</code>. Schimbă reprezentarea, nu resursa.</dd>
+    <dt>Reprezentare</dt><dd>Forma în care o resursă e trimisă într-un răspuns: aceeași listă poate fi trimisă crescător sau descrescător.</dd>
+    <dt>Resursă</dt><dd>Lucrul despre care vorbește API-ul: aici, întâlnirea.</dd>
+    <dt>REST</dt><dd>Stil de API în care URL-ul numește resursa, iar metoda HTTP spune ce faci cu ea.</dd>
+    <dt>Router</dt><dd>Un grup de rute Express, montat sub un prefix (<code>/api/meetings</code>).</dd>
+    <dt>Sortare stabilă</dt><dd>Elementele egale își păstrează ordinea dintre ele după sortare.</dd>
+    <dt>Spread (<code>...</code>)</dt><dd>Copiază elementele unei liste (<code>[...lista]</code>) sau cheile unui obiect (<code>{ ...obiect }</code>).</dd>
+    <dt>Timeout</dt><dd>Clientul renunță să mai aștepte. Nu e un răspuns de la server.</dd>
+    <dt>200 / 400 / 404 / 409 / 500</dt><dd>OK / cerere greșită / nu există / conflict cu starea curentă / eroare în server.</dd>
+  </dl>
+</div>
+
+<a class="to-top" href="#cuprins">↑ Cuprins</a>
+</body>
+</html>
